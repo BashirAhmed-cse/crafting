@@ -93,7 +93,7 @@ const toeMeters = row(/^চারটি/).mustard;
 export const paw: Product = {
   id: "paw", name: "Little Paw Mat", kind: "থাবা আকারের ম্যাট", groups: ["decor"], levels: ["beginner", "intermediate"], difficulty: "মাঝারি",
   short: "মাস্টার্ড থাবা, চারপাশে নরম সাদা কিনারা। পোষা প্রাণীর কোণ বা শিশুর ঘরের জন্য।",
-  size: `${bnr(total.length)} × ${cm(total.width)}`, hours: hoursOf(data.cordTable), weight: weightOf(data.cordTable), cordM: totalOf(data.cordTable), threadM: data.threadM,
+  size: `${bnr(total.length)} × ${cm(total.width)}`, hours: hoursOf(data.cordTable, [1, 2]), weight: weightOf(data.cordTable), cordM: totalOf(data.cordTable), threadM: data.threadM,
   hero: { src: "/new/paw.jpg", w: 1100, h: 900 },
   feasible: "সম্ভব মনে হয়। ওভাল অংশ সহজ, আসল পরীক্ষা আঙুলের জোড়া ও খাঁজের মোড়।",
   explain: ["একটি বড় ওভাল প্যাড, ওপরে চারটি ছোট ওভাল আঙুল।", "সব অংশ আগে আলাদা বানিয়ে ছোট সেলাইয়ে জোড়া হয়।", "শেষে সাদা কর্ড পুরো থাবার চারপাশে দুইবার ঘোরে। এই কিনারাই অংশগুলোকে একসাথে ধরে রাখে।"],
@@ -102,8 +102,8 @@ export const paw: Product = {
   measures: measures([
     { id: "width", label: "পুরো চওড়া", value: cm(total.length), what: "এক পাশ থেকে অন্য পাশ পর্যন্ত।", where: "সবচেয়ে চওড়া জায়গায়, আড়াআড়ি।", tool: "ফিতা", mark: "দাগ লাগে না।", check: "মাঝের দাগ থেকে দুই পাশ সমান।" },
     { id: "length", label: "পুরো লম্বা", value: cm(total.width), what: "প্যাডের নিচ থেকে আঙুলের মাথা পর্যন্ত।", where: "মাঝের খাড়া দাগ বরাবর।", tool: "ফিতা", mark: "কাগজের নকশায় দুই মাথায় দাগ দিন।", check: "২ ও ৩ নম্বর আঙুলের মাথা সমান উঁচু।" },
-    { ...M.baseL(35.2, 35, 7.2), id: "padL", label: "প্যাডের লম্বা" }, { ...M.baseW(28, 35), id: "padW", label: "প্যাডের চওড়া" },
-    { ...M.baseL(12, 12, 2.4), id: "toeL", label: "আঙুলের লম্বা" }, { ...M.baseW(9.6, 12), id: "toeW", label: "আঙুলের চওড়া" },
+    { ...M.baseL(35.2, 35, 7.2), id: "padL", label: "প্যাডের লম্বা", check: "আঙুল জোড়ার আগে মিলান।" }, { ...M.baseW(28, 35), id: "padW", label: "প্যাডের চওড়া" },
+    { ...M.baseL(12, 12, 2.4), id: "toeL", label: "আঙুলের লম্বা", check: "চারটিতেই মাপুন, পার্থক্য ০.৫ সেমির কম।" }, { ...M.baseW(9.6, 12), id: "toeW", label: "আঙুলের চওড়া" },
     { id: "edge", label: "সাদা কিনারার চওড়া", value: "০.৮ সেমি", what: "দুই সারি সাদা কর্ড।", where: "চারপাশে সব জায়গায়।", tool: "স্কেল", mark: "২ সারি × ০.৪ সেমি।", check: "মোড়েও দুই সারি আছে।" },
   ]),
   base: pad, walls: [],

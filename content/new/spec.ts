@@ -75,11 +75,12 @@ export const weightOf = (t: CordRow[]) => {
   const g = (v: number) => bn(Math.round((m * v) / 10) * 10);
   return `${g(7)}–${g(8)} গ্রাম`;
 };
-/** The handbook's times work out at about 15 to 35 m of cord an hour. */
-export const hoursOf = (t: CordRow[]) => {
+const half = (v: number) => Math.round(v * 2) / 2;
+/** The handbook's times work out at about 15 to 35 m of cord an hour. `joining` adds our guess, in hours, for placing and joining parts. */
+export const hoursOf = (t: CordRow[], joining: [number, number] = [0, 0]) => {
   const m = totalOf(t);
   const h = (v: number) => bn(Math.max(0.5, Math.round((m / v) * 2) / 2));
-  return `${h(35)} থেকে ${h(15)} ঘণ্টা`;
+  return joining[1] ? `${bn(half(m / 35 + joining[0]))} থেকে ${bn(half(m / 15 + joining[1]))} ঘণ্টা` : `${h(35)} থেকে ${h(15)} ঘণ্টা`;
 };
 export const adjustOf = (turns: number, rows: number | null) =>
   Object.fromEntries((["3.6", "3.8", "4.0", "4.2"] as const).map((w) => [w, { turns: Math.round((turns * 4) / +w), rows: rows === null ? null : Math.round((rows * 4) / +w) }])) as Record<"3.6" | "3.8" | "4.0" | "4.2", { turns: number; rows: number | null }>;
