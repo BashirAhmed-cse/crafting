@@ -27,7 +27,7 @@ const UP = toteWall.rise!;
 const f = (v: number) => v.toFixed(2);
 /** The bag from the front. `rows` of wall are up, `sewn` cm of the straps are sewn; the rest is not drawn unless `handle`. */
 export function front(o: { rows?: number; sewn?: number; from?: number; handle?: boolean; strap?: Cord; body?: Cord; mark?: boolean; o?: number } = {}) {
-  const { rows = 72, sewn = 0, from = 0, handle = false, strap = "ivory", body = "ivory", mark = false } = o;
+  const { rows = 72, sewn = 0, from = 0, handle = false, strap = "mustard", body = "ivory", mark = false } = o;
   const half = (n: number) => (toteWall.bottomW + ((toteWall.topW - toteWall.bottomW) * n) / 72) / 2;
   let s = `<g opacity="${o.o ?? 1}">`;
   for (let n = 1; n <= rows; n++) s += `<path d="M${f(-half(n - 1))} ${f(-(n - 1) * UP)}L${f(-half(n))} ${f(-n * UP)}H${f(half(n))}L${f(half(n - 1))} ${f(-(n - 1) * UP)}Z" fill="${HEX[body]}" stroke="#12303f" stroke-opacity="0.35" stroke-width="0.05"/>`;
@@ -57,7 +57,7 @@ export function seams(x: number, from: number, to: number) {
 export const FRONT: Region = [-top.length / 2, -top.height - ABOVE - 1.2, top.length, top.height + ABOVE + 1.2];
 
 /** The strap lying flat; only its two ends are drawn, with a break between them. */
-export function strapSvg(rows = STRAP_ROWS, c: Cord = "ivory") {
+export function strapSvg(rows = STRAP_ROWS, c: Cord = "mustard") {
   let s = "";
   for (let n = 1; n <= rows; n++) {
     const y = -0.4 * (n - 0.5);
@@ -92,7 +92,7 @@ export const cordsFor = (body: Cord, strap: Cord) => {
     ["ফিনিশিং ও জোড়া", left],
   ]);
 };
-const cord = cordsFor("ivory", "ivory");
+const cord = cordsFor("ivory", "mustard");
 const flat = basketRegions(toteBase, toteWall);
 const tall = (x: number): Region => [-x / 2 - 0.5, -top.height - ABOVE - 1.6, x + 1, top.height + ABOVE + 1.9].map((v) => Math.round(v * 10) / 10) as Region;
 export const regions = { front: tall(top.length), back: tall(top.length), side: tall(top.width + 1), top: [flat.top[0], flat.top[1] - 0.5, flat.top[2], flat.top[3] + 1] as Region, bottom: [flat.bottom[0], flat.bottom[1] - 0.5, flat.bottom[2], flat.bottom[3] + 1] as Region };
