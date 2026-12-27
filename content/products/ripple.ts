@@ -28,7 +28,7 @@ const cut = (caption: string, stage: 0 | 1): Diagram => {
   let s = "";
   for (let i = -5; i <= 5; i++) s += c(i * 0.4, 0.2, "ivory");
   for (let i = 0; i < 5; i++) s += c(0, -0.2 - 0.4 * i, i ? "ivory" : "mustard");
-  if (stage) s += `<path d="M-0.4 0.42V0.05L0.14 -0.22M0.4 0.42V0.05L-0.14 -0.22M-0.4 0.42H0.4" fill="none" stroke="#12303f" stroke-width="0.07" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (stage) s += `<path d="M-0.4 0.28V0.05L0.14 -0.22M0.4 0.28V0.05L-0.14 -0.22M-0.4 0.28H0.4" fill="none" stroke="#12303f" stroke-width="0.07" stroke-linecap="round" stroke-linejoin="round"/>`;
   return d(caption, [-2.4, -2.2, 4.8, 2.9], `<g transform="translate(0 -0.4) scale(1)">${s}</g>`, []);
 };
 

@@ -1,6 +1,6 @@
 export type Cord = "ivory" | "mustard" | "sky";
 /** Products added after the handbook, from the owner's reference photos. */
-export type NewId = "haven" | "flourish" | "paw" | "ripple";
+export type NewId = "haven" | "flourish" | "paw" | "ripple" | "atelier";
 export type ProductId = "quartet" | "halo" | "honey" | "harbour" | "skyline" | "trio" | "cloud" | "sky" | NewId;
 
 /** The labels used everywhere to say how sure a figure is. */
