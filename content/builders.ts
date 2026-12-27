@@ -1,5 +1,5 @@
 import { bn, bnr, cm, CORD_NAME, metres } from "@/lib/bn";
-import { aroundAt, baseCm, ovalSize, roundDiameter, ROW, wallCm } from "@/lib/geometry";
+import { aroundAt, baseCm, heightAt, ovalSize, roundDiameter, ROW, wallCm } from "@/lib/geometry";
 import type { BaseSpec, Cord, Diagram, ProductId, Seg, Step, SymbolId, UShape, WallSpec } from "./types";
 
 export const sym = (id: SymbolId, crop?: [number, number, number, number]): Diagram => ({ k: "symbol", id, crop });
@@ -554,7 +554,7 @@ export function wallSteps(o: WallOpts): Step[] {
           id: `colour-${i}`,
           from: w.segs[i - 1].cord,
           to: seg.cord,
-          where: `${bn(seg.from - 1)} নম্বর সারি (উচ্চতা ${cm((seg.from - 1) * ROW)})`,
+          where: `${bn(seg.from - 1)} নম্বর সারি (উচ্চতা ${cm(heightAt(w, seg.from - 1))})`,
           full: i === 1 && o.fullFirst !== false,
           source: o.src.colour ?? o.src.grow,
           frame: i === 1 && showFrames && o.src.colour ? frame(o.product, o.src.colour) : undefined,
@@ -571,17 +571,17 @@ export function wallSteps(o: WallOpts): Step[] {
         action: [
           `${N[seg.cord]} কর্ডে ${bn(to - from + 1)} সারি দিন, ${bn(to)} নম্বর সারি পর্যন্ত।`,
           `বাঁ হাতে তলা ${hold} ধরে রাখুন।`,
-          `শেষে মাপুন: উচ্চতা ${cm(to * ROW)}, চারপাশ ${around(to)}।`,
+          `শেষে মাপুন: উচ্চতা ${cm(heightAt(w, to))}, চারপাশ ${around(to)}।`,
         ],
         needs: [{ cord: seg.cord, text: `${N[seg.cord]} কর্ড, এই ধাপে ${mean} ${metres(wallCm(w, from, to) / 100)}` }, { text: "ফিতা" }],
-        dims: [`উচ্চতা ${cm(to * ROW)}`, `চারপাশ (বাইরে) ${around(to)}`],
+        dims: [`উচ্চতা ${cm(heightAt(w, to))}`, `চারপাশ (বাইরে) ${around(to)}`],
         cord: "প্রতিটি নতুন সারি ঠিক আগের সারির ওপরে, ভেতরে বা বাইরে নয়।",
         needle: "দুই সারির মাঝের খাঁজে।",
         direction: "একই দিকে। নিচের অংশ আপনার থেকে দূরে যায়, ওপরের অংশ আপনার দিকে আসে।",
         hold: `বাঁ হাতে তলা ${hold}, ডান হাতে কর্ড ঢিলা ছাড়ুন। দেয়াল টেবিলে শোয়ানো।`,
         count: `${bn(to - from + 1)} সারি (${bn(from)}–${bn(to)}), মোট ${bn(w.rows)} সারির মধ্যে`,
         look: "ফিতা ঘুরিয়ে চারপাশ মাপুন, উচ্চতা চার জায়গায় মাপুন।",
-        result: last ? `দেয়াল শেষ: উচ্চতা ${cm(to * ROW)}, উপরের চারপাশ প্রায় ${around(to)}।` : `উচ্চতা ${cm(to * ROW)}, চারপাশ ${around(to)}, দেয়াল সব দিকে সমান।`,
+        result: last ? `দেয়াল শেষ: উচ্চতা ${cm(heightAt(w, to))}, উপরের চারপাশ প্রায় ${around(to)}।` : `উচ্চতা ${cm(heightAt(w, to))}, চারপাশ ${around(to)}, দেয়াল সব দিকে সমান।`,
         warning: stop,
         mistakes: ["leanout", "leanin", "oneside", "gap", "count"],
         diagrams: [{ k: "wall", wall: w, from, to }, from <= 12 ? sym("seat") : sym("tape"), ...(last && showFrames && o.src.grow ? [frame(o.product, o.src.grow)] : [])],

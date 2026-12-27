@@ -1,8 +1,10 @@
 export type Cord = "ivory" | "mustard" | "sky";
-export type ProductId = "quartet" | "halo" | "honey" | "harbour" | "skyline" | "trio" | "cloud" | "sky";
+/** Products added after the handbook, from the owner's reference photos. */
+export type NewId = "haven" | "flourish" | "paw";
+export type ProductId = "quartet" | "halo" | "honey" | "harbour" | "skyline" | "trio" | "cloud" | "sky" | NewId;
 
-/** The six labels used everywhere to say how sure a figure is. */
-export type Status = "reference" | "proposed" | "estimated" | "prototype" | "tested" | "actual";
+/** The labels used everywhere to say how sure a figure is. */
+export type Status = "observed" | "unverified" | "reference" | "proposed" | "estimated" | "prototype" | "tested" | "actual";
 
 export type StageId = "final" | "size" | "cord" | "machine" | "technique" | "components" | "assembly" | "finishing" | "quality";
 export type StepStage = "cord" | "machine" | "technique" | "components" | "assembly" | "finishing";
@@ -31,6 +33,8 @@ export interface WallSpec {
   /** Front width at the bottom and at the top, for drawing only. */
   bottomW: number;
   topW: number;
+  /** Height added by one row in cm. 0.4 unless the wall leans. */
+  rise?: number;
   table: WallPoint[];
 }
 export interface UShape {
@@ -55,6 +59,8 @@ export type Diagram =
   | { k: "coil"; base: BaseSpec; from: number; to: number }
   | { k: "wall"; wall: WallSpec; from: number; to: number }
   | { k: "u"; u: UShape; upTo: number }
+  /** A drawing made for one product. */
+  | { k: "draw"; d: Drawing }
   | { k: "hank"; cord: Cord; meters: string }
   | { k: "scene"; id: SceneId; v?: Record<string, number | string>; caption?: string };
 
@@ -75,6 +81,8 @@ export interface Step {
   needs?: { cord?: Cord; text: string }[];
   dims?: string[];
   cord?: string;
+  /** Where the work of this step begins. */
+  start?: string;
   needle?: string;
   direction?: string;
   hold?: string;
@@ -99,6 +107,8 @@ export interface Component {
   count?: string;
   preview: Diagram;
   dims: string[];
+  /** Coil this part is made of, when it is not the main base. */
+  disc?: BaseSpec;
   cords: { cord: Cord; meters: number | null }[];
   cordNote?: string;
   start: string;
@@ -119,6 +129,20 @@ export interface Measure {
   mark: string;
   check: string;
   status: Status;
+}
+
+export interface Drawing {
+  viewBox: string;
+  sw: number;
+  inner: string;
+  caption: string;
+}
+/** Another way to share the three colours over the same turns and rows. */
+export interface Palette {
+  name: string;
+  note: string;
+  draw: Drawing;
+  cords: Record<Cord, number>;
 }
 
 export interface Product {
@@ -148,6 +172,11 @@ export interface Product {
   assemblyNote: string;
   steps: Step[];
   extraChecks: { id: string; title: string; detail: string }[];
+  /** Things to gather besides cord, thread and the usual tools. */
+  tools?: { id: string; title: string; detail?: string }[];
+  palettes?: Palette[];
+  /** Only for products that come from a reference photo and not from the handbook. */
+  origin?: { photo: { src: string; w: number; h: number }; seen: string[]; changed: string[]; unknown: string[] };
 }
 
 export type MistakeId =

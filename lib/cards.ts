@@ -3,13 +3,13 @@ import type { ToolProduct } from "@/components/tools";
 import { handbook } from "@/content/handbook";
 import { products } from "@/content/products";
 import type { Product } from "@/content/types";
-import { CORD_NAME } from "./bn";
+import { CORD_HEX, CORD_NAME } from "./bn";
 import { shapeOf } from "./shape";
 
 /** Card data without step titles, to keep list pages light. */
 export const cards: CardData[] = products.map((p) => {
   const shape = shapeOf(p);
-  return { id: p.id, name: p.name, kind: p.kind, short: p.short, size: p.size, difficulty: p.difficulty, cordM: p.cordM, hours: p.hours, hero: p.hero, tags: [...p.groups, ...p.levels], shape: { ...shape, steps: shape.steps.map((s) => ({ ...s, title: "" })) } };
+  return { id: p.id, name: p.name, kind: p.kind, short: p.short, size: p.size, difficulty: p.difficulty, cordM: p.cordM, hours: p.hours, palettes: p.palettes?.map((x) => (["ivory", "mustard", "sky"] as const).filter((c) => x.cords[c] > 0).sort((a, b) => x.cords[b] - x.cords[a]).map((c) => CORD_HEX[c])), hero: p.hero, tags: [...p.groups, ...p.levels], shape: { ...shape, steps: shape.steps.map((s) => ({ ...s, title: "" })) } };
 });
 export const cordRows = (p: Product) => handbook[p.id].cordTable.filter((r) => r.total > 0);
 export const cordTotal = (p: Product) => handbook[p.id].cordTable.find((r) => r.part.startsWith("মোট"))!;

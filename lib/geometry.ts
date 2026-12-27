@@ -27,6 +27,8 @@ export function aroundAt(wall: WallSpec, n: number) {
     }
   return t[t.length - 1].around;
 }
+/** Height of the wall after row n. */
+export const heightAt = (wall: WallSpec, n: number) => n * (wall.rise ?? ROW);
 /** Cord for wall rows. Row 1 is the last turn of the base, so it is never counted here. */
 export const wallCm = (wall: WallSpec, from: number, to: number) => {
   let t = 0;

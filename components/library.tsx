@@ -8,7 +8,7 @@ import { Stitch } from "./stitch";
 
 export interface CardData {
   id: string; name: string; kind: string; short: string; size: string; difficulty: string; cordM: number; hours: string;
-  hero: { src: string; w: number; h: number }; tags: string[]; shape: Shape;
+  palettes?: string[][]; hero: { src: string; w: number; h: number }; tags: string[]; shape: Shape;
 }
 export function ProductCard({ p, eager }: { p: CardData; eager?: boolean }) {
   const s = useStudio();
@@ -27,6 +27,8 @@ export function ProductCard({ p, eager }: { p: CardData; eager?: boolean }) {
           <dt className="text-soft">নকশার মাপ</dt><dd>{p.size}</dd>
           <dt className="text-soft">কঠিনতা</dt><dd>{p.difficulty}</dd>
           <dt className="text-soft">কর্ড</dt><dd>আনুমানিক {metres(p.cordM)}</dd>
+          <dt className="text-soft">সময়</dt><dd>আনুমানিক {p.hours}</dd>
+          {p.palettes && <><dt className="text-soft">রঙের সাজ</dt><dd className="flex flex-wrap items-center gap-x-3 gap-y-1">{p.palettes.map((c) => <span key={c.join()} className="flex overflow-hidden rounded-full border border-ink/40">{c.map((x) => <span key={x} className="h-4 w-4" style={{ background: x }} />)}</span>)}</dd></>}
           <dt className="text-soft">পর্ব</dt><dd>৯টি পর্ব, {bn(p.shape.steps.length)}টি ছোট ধাপ</dd>
         </dl>
         <div className="mt-auto pt-5">

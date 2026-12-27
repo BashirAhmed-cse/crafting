@@ -10,7 +10,7 @@ const hind = Hind_Siliguri({ variable: "--font-hind", subsets: ["bengali", "lati
 
 export const metadata: Metadata = {
   title: { default: "CottonCraft Studio", template: "%s | CottonCraft Studio" },
-  description: "কটন কর্ডের আটটি পণ্য, এক এক ধাপে বানানো শিখুন।",
+  description: "কটন কর্ডের পণ্য, এক এক ধাপে বানানো শিখুন।",
   appleWebApp: { capable: true, title: "CottonCraft", statusBarStyle: "default" },
 };
 export const viewport: Viewport = { themeColor: "#f7f3ea", width: "device-width", initialScale: 1, viewportFit: "cover" };

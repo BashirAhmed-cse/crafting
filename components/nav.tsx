@@ -43,7 +43,7 @@ export function Nav() {
             </li>
           ))}
         </ul>
-        <p className="mt-auto px-3 text-sm leading-relaxed text-soft">৪ মিমি কটন কর্ড আর জিগজ্যাগ মেশিনে হাতে বানানো আটটি পণ্য।</p>
+        <p className="mt-auto px-3 text-sm leading-relaxed text-soft">৪ মিমি কটন কর্ড আর জিগজ্যাগ মেশিনে হাতে বানানো পণ্য।</p>
       </nav>
     </>
   );

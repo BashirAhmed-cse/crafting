@@ -1,4 +1,5 @@
 "use client";
+import { isNew } from "@/content/new-ids";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { bn, CORD_HEX, CORD_NAME } from "@/lib/bn";
@@ -88,12 +89,12 @@ function Editor({ r, g, n }: { r: ProtoRecord; g: RecordGuide; n: number }) {
           <div className="grid gap-4 sm:grid-cols-3">
             {(["ivory", "mustard", "sky"] as const).filter((c) => g.cordM[c] > 0).map((c) => (
               <div key={c} className="border-t-4 pt-3" style={{ borderColor: CORD_HEX[c] }}>
-                <Field label={CORD_NAME[c]} hint={`হ্যান্ডবুকের আন্দাজ ${bn(g.cordM[c])} মি`} inputMode="decimal" value={r.cord[c] ?? ""} onChange={(e) => edit(r.id, (x) => ({ cord: { ...x.cord, [c]: e.target.value } }))} />
+                <Field label={CORD_NAME[c]} hint={`${isNew(g.id) ? "গাইডের" : "হ্যান্ডবুকের"} আন্দাজ ${bn(g.cordM[c])} মি`} inputMode="decimal" value={r.cord[c] ?? ""} onChange={(e) => edit(r.id, (x) => ({ cord: { ...x.cord, [c]: e.target.value } }))} />
               </div>
             ))}
           </div>
         </section>
-        <div className="max-w-xs"><Field label="মোট সময় (মিনিট)" hint={`হ্যান্ডবুকের আন্দাজ ${g.hours}`} inputMode="numeric" value={r.minutes} onChange={(e) => set({ minutes: e.target.value })} /></div>
+        <div className="max-w-xs"><Field label="মোট সময় (মিনিট)" hint={`${isNew(g.id) ? "গাইডের" : "হ্যান্ডবুকের"} আন্দাজ ${g.hours}`} inputMode="numeric" value={r.minutes} onChange={(e) => set({ minutes: e.target.value })} /></div>
         <section>
           <h3 className="mb-3 text-xl">তৈরি পণ্যের আসল মাপ (সেমি)</h3>
           <div className="grid gap-4 sm:grid-cols-2">

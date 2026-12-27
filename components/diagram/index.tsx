@@ -1,8 +1,9 @@
 import Image from "next/image";
 import type { BaseSpec, Diagram as D, SymbolId, UShape, WallSpec } from "@/content/types";
 import { handbook, symbols, type Drawing } from "@/content/handbook";
+import { isNew } from "@/content/new-ids";
 import { bn, bnr, cm, CORD_NAME } from "@/lib/bn";
-import { aroundAt, ovalSize, roundDiameter } from "@/lib/geometry";
+import { aroundAt, heightAt, ovalSize, roundDiameter } from "@/lib/geometry";
 import { Ar, C, coilPath, Dash, Dim, hex, INK, Line, T, Z } from "./kit";
 import { scenes } from "./scenes";
 
@@ -24,6 +25,7 @@ export function captionOf(d: D): string {
     case "coil": return d.from === 1 && d.to === d.base.turns ? `উপর থেকে দেখা, মোট ${bn(d.base.turns)} পাক` : `উপর থেকে দেখা: গাঢ় অংশ এই ধাপের পাক ${bn(d.from)}–${bn(d.to)}`;
     case "wall": return `সামনে থেকে দেখা: গাঢ় অংশ এই ধাপের সারি ${bn(d.from)}–${bn(d.to)}`;
     case "u": return d.upTo === 0 ? "কাগজের ছাঁচ" : `${bn(d.upTo)} সারি পর্যন্ত`;
+    case "draw": return d.d.caption;
     case "hank": return `এই রঙটি নিন, ${d.meters}`;
   }
 }
@@ -102,7 +104,7 @@ export function widthAt(w: WallSpec, n: number) {
   return a1 === a0 ? w.bottomW : w.bottomW + ((w.topW - w.bottomW) * (aroundAt(w, n) - a0)) / (a1 - a0);
 }
 const strip = (w: WallSpec, n: number, cx: number, y0: number, k: number) => {
-  const h = 0.4 * k;
+  const h = heightAt(w, 1) * k;
   const a = (widthAt(w, Math.max(1, n - 1)) / 2) * k;
   const b = (widthAt(w, n) / 2) * k;
   const y = y0 - (n - 1) * h;
@@ -111,14 +113,14 @@ const strip = (w: WallSpec, n: number, cx: number, y0: number, k: number) => {
 const cordAt = (w: WallSpec, n: number) => w.segs.find((g) => n >= g.from && n <= g.to)?.cord ?? "ivory";
 
 function Wall({ wall, from, to }: { wall: WallSpec; from: number; to: number }) {
-  const total = wall.rows * 0.4;
+  const total = heightAt(wall, wall.rows);
   const k = Math.min(232 / wall.topW, 240 / total);
   const hAll = total * k;
   const cx = 196;
   const y0 = 56 + hAll;
   const H = y0 + 62;
-  const top = y0 - to * 0.4 * k;
-  const bot = y0 - (from - 1) * 0.4 * k;
+  const top = y0 - heightAt(wall, to) * k;
+  const bot = y0 - heightAt(wall, from - 1) * k;
   const wt = (widthAt(wall, to) / 2) * k;
   const all = (widthAt(wall, wall.rows) / 2) * k;
   const side = (sign: number) => Array.from({ length: 9 }, (_, i) => `${(cx + sign * (widthAt(wall, Math.max(1, (i / 8) * wall.rows)) / 2) * k).toFixed(1)} ${(y0 - (i / 8) * hAll).toFixed(1)}`);
@@ -136,10 +138,10 @@ function Wall({ wall, from, to }: { wall: WallSpec; from: number; to: number }) 
       <T x={cx - all - 24} y={(top + bot) / 2 - 4} s={16} a="end">সারি</T>
       <T x={cx - all - 24} y={(top + bot) / 2 + 15} s={17} a="end">{from === to ? bn(to) : `${bn(from)}–${bn(to)}`}</T>
       <Dim x1={xr} y1={y0} x2={xr} y2={top} />
-      <T x={xr + 8} y={Math.min(y0 - 6, (y0 + top) / 2 + 2)} s={18} a="start">{bnr(to * 0.4)}</T>
+      <T x={xr + 8} y={Math.min(y0 - 6, (y0 + top) / 2 + 2)} s={18} a="start">{bnr(heightAt(wall, to))}</T>
       <T x={xr + 8} y={Math.min(y0 + 12, (y0 + top) / 2 + 20)} s={15} a="start">সেমি</T>
       <ellipse cx={cx} cy={top} rx={wt} ry={Math.min(9, wt * 0.08)} fill="none" stroke={INK} strokeWidth={2.4} />
-      <T x={cx} y={Math.max(22, top - 18)} s={18}>চারপাশ {cm(aroundAt(wall, to))}</T>
+      <T x={cx} y={wall.rise ? y0 - hAll - 16 : Math.max(22, top - 18)} s={18}>চারপাশ {cm(aroundAt(wall, to))}</T>
       <Line d={`M${cx - all - 20} ${y0 + 4}H${cx + all + 20}`} w={4} />
       <T x={cx} y={y0 + 34} s={16}>তলা (টেবিলে)</T>
     </svg>
@@ -187,11 +189,11 @@ function U({ u, upTo }: { u: UShape; upTo: number }) {
 
 /** Where every colour sits on a wall, with row numbers. */
 export function WallColours({ wall }: { wall: WallSpec }) {
-  const total = wall.rows * 0.4;
+  const total = heightAt(wall, wall.rows);
   const k = Math.min(190 / wall.topW, 280 / total);
   const y0 = 24 + Math.max(total * k, wall.segs.length * 21);
   const cx = 112;
-  const mid = wall.segs.map((s) => y0 - ((s.from - 1 + s.to) / 2) * 0.4 * k);
+  const mid = wall.segs.map((s) => y0 - heightAt(wall, (s.from - 1 + s.to) / 2) * k);
   const ly = [...mid];
   for (let i = 1; i < ly.length; i++) ly[i] = Math.min(ly[i], ly[i - 1] - 21);
   const over = 16 - ly[ly.length - 1];
@@ -249,7 +251,7 @@ export function Diagram({ d }: { d: D }) {
       const s = handbook[d.product].steps[d.step - 1];
       return (
         <div className="relative aspect-[4/3] w-full">
-          <Image src={`/handbook/steps/${d.product}-${s.frame}.webp`} alt={captionOf(d)} fill unoptimized className="object-cover" />
+          <Image src={`${isNew(d.product) ? "/new/steps" : "/handbook/steps"}/${d.product}-${s.frame}.webp`} alt={captionOf(d)} fill unoptimized className="object-cover" />
           {s.overlay && <svg viewBox="0 0 720 540" className="absolute inset-0 h-full w-full" aria-hidden dangerouslySetInnerHTML={{ __html: s.overlay }} />}
         </div>
       );
@@ -259,6 +261,7 @@ export function Diagram({ d }: { d: D }) {
     case "coil": return <Coil base={d.base} from={d.from} to={d.to} />;
     case "wall": return <Wall wall={d.wall} from={d.from} to={d.to} />;
     case "u": return <U u={d.u} upTo={d.upTo} />;
+    case "draw": return <DrawingSvg d={d.d} title={d.d.caption} />;
     case "hank":
       return (
         <div className="relative aspect-[4/3] w-full">
