@@ -1,14 +1,10 @@
 import raw from "./generated/handbook.json";
 import symbolsRaw from "./generated/symbols.json";
 import adjustRaw from "./generated/adjust.json";
-import type { BaseSpec, Cord, ProductId, Seg, SymbolId, WallSpec } from "./types";
+import { newAdjust, newData } from "./new";
+import type { BaseSpec, Cord, Drawing, ProductId, Seg, SymbolId, WallSpec } from "./types";
 
-export interface Drawing {
-  viewBox: string;
-  sw: number;
-  inner: string;
-  caption: string;
-}
+export type { Drawing };
 export interface BaseRow {
   n: number;
   cord: Cord;
@@ -30,7 +26,7 @@ export interface CordRow {
   sky: number;
   total: number;
 }
-interface HandbookProduct {
+export interface HandbookProduct {
   views: Drawing[];
   parts: Drawing[];
   rowTables: ({ title: string; kind: "base"; rows: BaseRow[] } | { title: string; kind: "wall"; rows: WallRow[] })[];
@@ -41,10 +37,11 @@ interface HandbookProduct {
   steps: { title: string; fields: [string, string][]; frame?: number; overlay?: string }[];
 }
 
-export const handbook = raw as unknown as Record<ProductId, HandbookProduct>;
+/** The eight handbook products, plus the added ones in the same form. */
+export const handbook = { ...(raw as unknown as Record<ProductId, HandbookProduct>), ...newData };
 export const symbols = symbolsRaw as Record<SymbolId, { viewBox: string; inner: string }>;
 /** Turns and rows to use when ten sewn rows are not 4.0 cm. */
-export const adjust = adjustRaw as Record<ProductId, Record<"3.6" | "3.8" | "4.0" | "4.2", { turns: number; rows: number | null }>>;
+export const adjust = { ...adjustRaw, ...newAdjust } as Record<ProductId, Record<"3.6" | "3.8" | "4.0" | "4.2", { turns: number; rows: number | null }>>;
 
 /** Base made of the turns in the handbook table, grouped by colour. */
 export function baseOf(id: ProductId, straight = 0, cord?: Cord): BaseSpec {

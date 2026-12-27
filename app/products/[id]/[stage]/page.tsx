@@ -6,6 +6,7 @@ import { Checklist, Finish } from "@/components/checks";
 import { captionOf, Diagram, DrawingSvg, WallColours } from "@/components/diagram";
 import { Mistakes } from "@/components/mistake";
 import { MarkNext, StepList, TenRowsNote } from "@/components/progress";
+import { Origin, Palettes } from "@/components/origin";
 import { Back, btn, Card, Dot, Figure, H2, List, More, Page, Rows, secondary, Tag } from "@/components/ui";
 import { Zoom } from "@/components/zoom";
 import { handbook } from "@/content/handbook";
@@ -35,11 +36,13 @@ function Final({ p }: { p: Product }) {
       <H2>সব দিক থেকে</H2>
       <div className="grid gap-6 sm:grid-cols-2">{h.views.map((v, i) => <Figure key={v.caption} d={{ k: "view", product: p.id, index: i }} compact />)}</div>
       {p.id === "quartet" && <p className="mt-3 text-[15px] text-soft">গোল ও সমতল বলে সামনে, পেছনে ও পাশে একই দেখায়।</p>}
+      {p.origin && <Origin p={p} />}
       <H2>কাছ থেকে</H2>
       <div className="grid gap-6 sm:grid-cols-2">{p.closeUps.map((c) => <figure key={c.step}><Zoom label={c.label} className="bg-sand"><Diagram d={{ k: "frame", product: p.id, step: c.step }} /></Zoom><figcaption className="mt-2 text-[15px] font-medium">{c.label}</figcaption></figure>)}</div>
       <H2>রঙের ভাগ</H2>
       <div className="flex h-10 overflow-hidden rounded-xl border border-ink/40" aria-hidden>{CORDS.filter((c) => t[c] > 0).map((c) => <span key={c} style={{ width: `${(t[c] / t.total) * 100}%` }} className={{ ivory: "bg-[#f0e8d6]", mustard: "bg-mustard", sky: "bg-sky" }[c]} />)}</div>
       <ul className="mt-3 space-y-1.5">{CORDS.filter((c) => t[c] > 0).map((c) => <li key={c} className="flex items-center gap-2.5"><Dot c={c} />{CORD_FULL[c]}: কর্ডের প্রায় {bn(Math.round((t[c] / t.total) * 100))}%</li>)}</ul>
+      {p.palettes && <Palettes list={p.palettes} />}
       <H2>কী কী আছে</H2>
       <List items={p.features} />
       <H2>তৈরি মাপ</H2>

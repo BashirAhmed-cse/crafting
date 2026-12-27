@@ -1,12 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Diagram as D, Status } from "@/content/types";
+import { isNew } from "@/content/new-ids";
 import { captionOf, kindOf, Diagram } from "./diagram";
 import { Zoom } from "./zoom";
 import { CORD_HEX } from "@/lib/bn";
 
 export const STATUS: Record<Status, { en: string; bn: string; tone: string }> = {
   reference: { en: "Reference Specification", bn: "হ্যান্ডবুকের নির্দেশ", tone: "border-line bg-paper text-soft" },
+  observed: { en: "Reference Image Observation", bn: "ছবি দেখে যা বোঝা যায়", tone: "border-line bg-paper text-soft" },
+  unverified: { en: "Unverified Sewing Instruction", bn: "সেলাইয়ের নিয়ম, এই পণ্যে পরীক্ষা হয়নি", tone: "border-mustard bg-mustard-wash text-mustard-deep" },
   proposed: { en: "Proposed Dimension", bn: "নকশার মাপ, বানিয়ে মাপা হয়নি", tone: "border-sky bg-sky-wash text-sky-deep" },
   estimated: { en: "Estimated Material", bn: "আনুমানিক হিসাব", tone: "border-mustard bg-mustard-wash text-mustard-deep" },
   prototype: { en: "Prototype Test Required", bn: "প্রোটোটাইপ পরীক্ষা প্রয়োজন", tone: "border-mustard bg-mustard-wash text-mustard-deep" },
@@ -55,7 +58,7 @@ export function Figure({ d, compact }: { d: D; compact?: boolean }) {
                 বোঝার ছবি, যাচাই বাকি। <span lang="en">Illustrative Diagram — Prototype Verification Required</span>
               </>
             ) : d.k === "part" ? (
-              "হ্যান্ডবুকের নকশা, প্রস্তাবিত মাপে"
+              isNew(d.product) ? "আমাদের প্রস্তাবিত নকশা, বানিয়ে মাপা হয়নি" : "হ্যান্ডবুকের নকশা, প্রস্তাবিত মাপে"
             ) : kind === "render" ? (
               "৩D নকশার ছবি, বানানো পণ্যের ফটো নয়"
             ) : (

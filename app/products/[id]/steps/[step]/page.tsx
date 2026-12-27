@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Checklist } from "@/components/checks";
 import { MistakeBody } from "@/components/mistake";
 import { DoneMark, Pictures, PlayerBar, PlayerTop, Sheet, ViewDiagram } from "@/components/player";
 import { TenRows, TenRowsNote } from "@/components/progress";
@@ -55,8 +56,14 @@ export default async function StepPage({ params }: PageProps<"/products/[id]/ste
           {s.warning && <p className="mt-6 rounded-2xl border border-mustard bg-mustard-wash px-5 py-4 leading-snug"><strong className="font-semibold">জরুরি: </strong>{s.warning}</p>}
           {counted && <div className="mt-4"><TenRowsNote product={p.id} turns={s.id.includes("grow-") ? p.base?.turns : undefined} walls={s.id.includes("rows-") ? wallsOf(p).filter((w) => p.id !== "trio" || w.label === part?.nameBn) : []} /></div>}
           <div className="mt-6">
-            <Rows rows={[["বানাচ্ছেন", s.making], ["মাপ", s.dims?.map((d) => <span key={d} className="block">{d}</span>)], ["কতবার", s.count], ["কর্ড কোথায়", s.cord], ["সুচ কোথায়", s.needle], ["কোন দিকে", s.direction], ["ধরবেন যেভাবে", s.hold], ["খেয়াল রাখুন", s.look], ["শেষে যেমন হবে", <strong key="r" className="font-medium">{s.result}</strong>]]} />
+            <Rows rows={[["বানাচ্ছেন", s.making], ["মাপ", s.dims?.map((d) => <span key={d} className="block">{d}</span>)], ["কতবার", s.count], ["কোথা থেকে শুরু", s.start], ["কর্ড কোথায়", s.cord], ["সুচ কোথায়", s.needle], ["কোন দিকে", s.direction], ["ধরবেন যেভাবে", s.hold], ["খেয়াল রাখুন", s.look], ["শেষে যেমন হবে", <strong key="r" className="font-medium">{s.result}</strong>]]} />
           </div>
+          {p.origin && (
+            <div className="mt-8">
+              <h2 className="mb-3 text-xl">এগোনোর আগে মিলিয়ে নিন</h2>
+              <Checklist product={p.id} items={[{ id: `s:${s.id}:r`, title: s.result }, ...(s.dims?.length ? [{ id: `s:${s.id}:d`, title: "মাপ মিলেছে", detail: s.dims.join(", ") }] : []), { id: `s:${s.id}:l`, title: "এটি দেখেছি", detail: s.look }]} />
+            </div>
+          )}
           <div className="mt-5 grid grid-cols-2 gap-2.5">
             <ViewDiagram />
             <Sheet label="জরুরি কথা" title="জরুরি কথা">
@@ -65,7 +72,7 @@ export default async function StepPage({ params }: PageProps<"/products/[id]/ste
                 <p><span className="font-medium">খেয়াল রাখুন:</span> {s.look}</p>
                 <p><span className="font-medium">নিরাপত্তা:</span> আঙুল সুচ থেকে ৩ সেমি দূরে রাখুন। পিন আগে খুলুন।</p>
                 <Tag s={s.status} />
-                <p className="text-[15px] text-soft">{s.extra ? "এই ধাপ হ্যান্ডবুকে নেই, আমাদের যোগ করা।" : s.source ? `হ্যান্ডবুকের ${p.name} গাইডের ${bn(s.source)} নম্বর ধাপ থেকে।` : "হ্যান্ডবুকের মেশিন ও অনুশীলন অধ্যায় থেকে।"}</p>
+                <p className="text-[15px] text-soft">{p.origin && !["machine", "technique"].includes(s.stage) ? "হ্যান্ডবুকের সাধারণ সেলাইয়ের নিয়ম এই পণ্যের প্রস্তাবিত মাপে সাজানো। পণ্যটি হ্যান্ডবুকে নেই এবং এখনো বানিয়ে পরীক্ষা হয়নি।" : s.extra ? "এই ধাপ হ্যান্ডবুকে নেই, আমাদের যোগ করা।" : s.source ? `হ্যান্ডবুকের ${p.name} গাইডের ${bn(s.source)} নম্বর ধাপ থেকে।` : "হ্যান্ডবুকের মেশিন ও অনুশীলন অধ্যায় থেকে।"}</p>
               </div>
             </Sheet>
             {!!s.mistakes?.length && (

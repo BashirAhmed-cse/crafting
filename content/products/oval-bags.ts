@@ -4,7 +4,7 @@ import { baseOf, wallOf } from "../handbook";
 import { stand } from "./round-bags";
 import type { Product, UShape } from "../types";
 
-const ovalPractice = (what: string): LooseStep => ({
+export const ovalPractice = (what: string): LooseStep => ({
   id: "oval", title: "ছোট ওভালে বাঁক নেওয়া শিখুন", making: "অনুশীলনের টুকরা", action: ["১০ সেমি সোজা কর্ড নিয়ে দুই মাথায় ৩ পাক ঘোরান।", "মাথায় ২ থেকে ৩ সেলাই পরপর সুচ নিচে রেখে ফুট তুলে ঘোরান।", "দুই মাথার বাঁক সমান কি না মাপুন।"],
   needs: [{ text: "কর্ড প্রায় ০.৮ মিটার" }], needle: "থামলে সুচ ডানের কর্ডে।", direction: "সব সময় একই দিকে।", hold: "সোজা অংশে ধরে রাখুন, মাথায় ঘড়ির কাঁটার উল্টো দিকে ঘোরান।", count: "৩ পাক", look: "মাথায় কোনা হয়ে যাচ্ছে কি না।", result: `দুই মাথা সমান গোল। ${what}`, warning: "১০ সেমি মাপটি আমাদের দেওয়া অনুশীলনের মাপ, হ্যান্ডবুকের নয়।", mistakes: ["ends", "gap"], diagrams: [sym("ovalstart"), sym("curve")], topic: "oval", status: "prototype", extra: true,
 });

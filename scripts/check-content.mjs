@@ -1,37 +1,24 @@
 /** Run with: node scripts/check-content.mjs  (checks the guides against the handbook data) */
-import { registerHooks } from "node:module";
-import { existsSync, readFileSync } from "node:fs";
-import { pathToFileURL, fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 import path from "node:path";
+import { root } from "./ts-loader.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-registerHooks({
-  resolve(spec, ctx, next) {
-    let s = spec;
-    if (s.startsWith("@/")) s = pathToFileURL(path.join(root, s.slice(2))).href;
-    if (s.startsWith(".") && ctx.parentURL) s = new URL(s, ctx.parentURL).href;
-    if (s.startsWith("file:") && !/\.\w+$/.test(s)) {
-      const f = fileURLToPath(s);
-      s = pathToFileURL(existsSync(`${f}.ts`) ? `${f}.ts` : path.join(f, "index.ts")).href;
-    }
-    return s.endsWith(".json") ? { url: s, format: "module", shortCircuit: true } : next(s, ctx);
-  },
-  load(url, ctx, next) {
-    return url.endsWith(".json") ? { format: "module", shortCircuit: true, source: `export default ${readFileSync(fileURLToPath(url), "utf8")}` } : next(url, ctx);
-  },
-});
 const { products, stages } = await import("@/content/products");
 const { handbook, symbols, adjust } = await import("@/content/handbook");
 const { mistakes } = await import("@/content/mistakes");
 const { topicById, topics } = await import("@/content/knowledge");
-const { turnCm, cordsOfBase, cordsOfWall, aroundAt } = await import("@/lib/geometry");
+const { turnCm, cordsOfBase, cordsOfWall, aroundAt, heightAt } = await import("@/lib/geometry");
+
+const { isNew, newIds } = await import("@/content/new-ids");
 
 const bad = [];
 const ok = (c, m) => { if (!c) bad.push(m); };
 const near = (a, b, t, m) => ok(Math.abs(a - b) <= t, `${m}: ${a.toFixed(2)} vs handbook ${b}`);
 const CORDS = ["ivory", "mustard", "sky"];
 
-ok(products.length === 8, "eight products");
+const FIRST = ["quartet", "halo", "honey", "harbour", "skyline", "trio", "cloud", "sky"];
+ok(FIRST.every((id, i) => products[i].id === id), "the eight handbook products come first, in order");
+ok(products.slice(8).every((p, i) => isNew(p.id) && newIds[i] === p.id) && products.length === 8 + newIds.length, "added products");
 ok(topics.length === 14, "fourteen topics");
 for (const p of products) {
   const h = handbook[p.id];
@@ -50,8 +37,22 @@ for (const p of products) {
     for (const m of s.mistakes ?? []) ok(mistakes[m], `${p.id}/${s.id}: mistake ${m}`);
     for (const d of s.diagrams) {
       if (d.k === "symbol") ok(symbols[d.id], `${p.id}/${s.id}: symbol ${d.id}`);
-      if (d.k === "frame") ok(h.steps[d.step - 1]?.frame !== undefined && existsSync(path.join(root, `public/handbook/steps/${d.product}-${h.steps[d.step - 1].frame}.webp`)), `${p.id}/${s.id}: frame ${d.step}`);
+      if (d.k === "frame") ok(h.steps[d.step - 1]?.frame !== undefined && existsSync(path.join(root, `public/${isNew(d.product) ? "new" : "handbook"}/steps/${d.product}-${h.steps[d.step - 1].frame}.webp`)), `${p.id}/${s.id}: frame ${d.step}`);
     }
+  }
+  const file = (src) => ok(existsSync(path.join(root, "public", src)), `${p.id}: missing picture ${src}`);
+  file(p.hero.src);
+  for (const v of h.views) for (const m of v.inner.matchAll(/href="([^"]+)"/g)) file(m[1]);
+  if (isNew(p.id)) {
+    file(p.origin.photo.src);
+    ok(p.palettes?.length >= 2, `${p.id}: colour sets`);
+    for (const s of p.steps) {
+      ok(s.status !== "reference" && s.status !== "tested" && s.status !== "actual", `${p.id}/${s.id}: label ${s.status}`);
+      ok(!["components", "assembly"].includes(s.stage) || s.start || !s.needle, `${p.id}/${s.id}: no starting point`);
+      for (const d of s.diagrams) if (d.product) ok(d.product === p.id, `${p.id}/${s.id}: picture of ${d.product}`);
+    }
+    const text = JSON.stringify(p) + JSON.stringify(h);
+    ok(!/NaN|undefined|Infinity/.test(text), `${p.id}: broken number`);
   }
   for (const c of p.closeUps) ok(h.steps[c.step - 1]?.frame !== undefined, `${p.id}: close-up ${c.step}`);
   for (const c of p.components) ok(p.steps.some((s) => s.part === c.id), `${p.id}/${c.id}: no steps`);
@@ -91,7 +92,7 @@ for (const p of products) {
     for (const r of w.rows) {
       const g = spec.segs.find((s) => r.n >= s.from && r.n <= s.to);
       ok(g?.cord === r.cord, `${p.id} wall ${i} row ${r.n}: colour ${g?.cord} vs ${r.cord}`);
-      near(r.height, r.n * 0.4, 0.06, `${p.id} row ${r.n} height`);
+      near(r.height, heightAt(spec, r.n), 0.06, `${p.id} row ${r.n} height`);
       near(aroundAt(spec, r.n), r.around, 0.01, `${p.id} row ${r.n} around`);
     }
     ok(spec.rows === w.rows[w.rows.length - 1].n, `${p.id} wall ${i}: rows`);
