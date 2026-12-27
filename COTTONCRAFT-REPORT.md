@@ -11,7 +11,7 @@ The computer must stay on while the phone uses the app. Progress, records and ph
 
 ## What the app does
 
-- **Home and Products:** eight products with large photos, size, difficulty, estimated cord and progress, plus filters and search.
+- **Home and Products:** 13 products with large pictures, size, difficulty, estimated cord and progress, plus filters and search.
 - **Product workspace:** nine stages from the finished look to the quality check, with a button that resumes at the right step.
 - **Guided steps:** one action per screen, with a diagram, Bengali instructions, materials, warnings, common mistakes and corrections. Progress saves automatically.
 - **Part guides:** size, colours, cord, starting point, direction, steps, checkpoints, mistakes and final inspection for each part.
@@ -32,6 +32,13 @@ The computer must stay on while the phone uses the app. Progress, records and ph
 | Trio Desk Organizer | 96 |
 | Cloud Shoulder Bag | 63 |
 | Sky Crossbody | 64 |
+| Haven Oval Basket | 51 |
+| Flourish Table Runner | 61 |
+| Little Paw Mat | 67 |
+| Ripple Vanity Tray | 61 |
+| Atelier Strap Tote | 66 |
+
+The last five come from the reference photos, not the handbook. Their sizes, turns, rows, cord and times are our own proposals, calculated from ten rows = 4.0 cm. The large pictures are 3D drawings of the design. The original photo is shown inside each guide.
 
 These counts include the shared cord, machine and practice steps. Once she has done those for one product, she can tick them off quickly in the next.
 
@@ -55,6 +62,14 @@ No product has been made from these guides, so all sizes are proposed and all co
 - **Sky:** the button is decorative and does not close the bag.
 - **Honey and Sky straps, and all handles:** no load is proven. Hanging 3 kg for 10 minutes is a test, not a guarantee.
 
+**The five added products**
+
+- **Haven:** whether the low wall can be held at an even lean.
+- **Flourish:** the discs and scrolls touch only at small points. Test two small discs first (it is a practice step). The 3.2 cm coil may be too small to turn on the machine.
+- **Little Paw:** the pads touch at seven small points, and the two outline rows hold them together. It needs a separate non-slip underlay on the floor.
+- **Ripple:** the wave divider is a flat strip, machine sewn, then bent and sewn into the tray by hand. Whether it stands firmly is untested.
+- **Atelier:** the straps are made first and sewn on in three rounds, after wall rows 10, 40 and 72. This method and the load it can carry are untested. Try the small strap practice step first.
+
 **Where the handbook was silent or unclear**
 
 - Washing and cleaning are not covered. The guides mark that advice as added by us.
@@ -66,9 +81,11 @@ No product has been made from these guides, so all sizes are proposed and all co
 
 - Production build, type check and lint pass.
 - Turn sizes, wall rows, colours and cord totals match the handbook's tables. Every handbook step is used in a guide. Run it again with `node scripts/check-content.mjs`.
-- All 709 pages and 112 images load.
-- 212 pages were measured at 360 px and 1280 px wide, with no sideways overflow, missing pictures or browser errors. This covered every stage, part, topic and record page, and a sample of the step screens.
+- All 1,084 pages and 177 images load.
+- With the first eight products, 212 pages were measured at 360 px and 1280 px wide, with no sideways overflow, missing pictures or browser errors. This covered every stage, part, topic and record page, and a sample of the step screens.
 - 36 interaction checks pass, including resume, un-ticking, zoom, the completion screen, photos after reload, and backup and restore.
+- The five added guides were checked on a sample of screens at phone and desktop width.
+- The content of the first eight products was compared before and after the additions and is identical. Saved progress, records and measurements from before the additions are kept.
 - Testing used Chrome on this computer at phone sizes. It has not been opened on a real phone yet.
 
 ## Files
@@ -82,6 +99,8 @@ No product has been made from these guides, so all sizes are proposed and all co
 - `content/`: product guides in `products/`, shared steps, mistakes, knowledge topics, and handbook data in `generated/`
 - `lib/`: saving, photos, geometry, Bengali numbers and card data
 - `public/handbook/`: the handbook's pictures; `public/icon.svg`
+- `content/new/`: measurements and drawings of the five added products; `public/new/`: their pictures
+- `scripts/render/`: draws the 3D pictures. Run `node scripts/render/new-products.mjs <product>`
 - `scripts/import-handbook.mjs` and `scripts/check-content.mjs`
 
-No packages were added, and nothing has been committed to git.
+No packages were added.
