@@ -136,7 +136,7 @@ const cord = cordsFor("ivory", "sky");
 export const flourish: HandbookProduct = {
   views: [
     drawing("উপরে থেকে", region, pic("flourish", "top", region), [
-      { t: `${cm1(total.length)} সেমি`, h: [-total.length / 2, total.length / 2, total.width / 2 + 7], from: 0 },
+      { t: `${cm1(total.length)} সেমি`, h: [-total.length / 2, total.length / 2, total.width / 2 + 10.5], from: 0 },
       { t: "২৮.৮", h: [-R, R, total.width / 2 + 2.6], from: 0 },
       { t: "১৭.৬", h: [endX - E, endX + E, total.width / 2 + 2.6], from: 0 },
       { t: `${cm1(total.width)} সেমি`, v: [-total.width / 2, total.width / 2, total.length / 2 + 3], from: 0 },

@@ -1,5 +1,5 @@
 import type { NewId } from "./types";
 
 /** Products added from the owner's reference photos, not from the handbook. Safe to import in the browser. */
-export const newIds: NewId[] = ["haven", "flourish", "paw"];
+export const newIds: NewId[] = ["haven", "flourish", "paw", "ripple"];
 export const isNew = (id: string): id is NewId => (newIds as string[]).includes(id);

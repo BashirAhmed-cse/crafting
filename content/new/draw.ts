@@ -9,7 +9,7 @@ export type Pt = [number, number];
 export const line = (p: Pt[]) => p.map(([x, y], i) => `${i ? "L" : "M"}${f(x)} ${f(y)}`).join("");
 /** A cord seen from above. */
 export const cordLine = (d: string, c: Cord, o = 1, w = 0.4) =>
-  `<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"><path d="${d}" stroke="${INK}" stroke-width="${f(w)}"/><path d="${d}" stroke="${HEX[c]}" stroke-width="${f(w * 0.74)}"/></g>`;
+  `<g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"><path d="${d}" stroke="#5b6f79" stroke-width="${f(w)}"/><path d="${d}" stroke="${HEX[c]}" stroke-width="${f(w * 0.82)}"/></g>`;
 /** Zigzag stitches along a line of points. `a` is half the width of the zigzag. */
 export function zig(p: Pt[], a = 0.25, step = 0.24) {
   const out: Pt[] = [];
