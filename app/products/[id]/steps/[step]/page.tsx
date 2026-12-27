@@ -54,7 +54,7 @@ export default async function StepPage({ params }: PageProps<"/products/[id]/ste
           {s.id === "machine-ten" && <div className="mt-6"><TenRows /></div>}
           {s.needs && <ul className="mt-6 flex flex-wrap gap-2" aria-label="যা লাগবে">{s.needs.map((x) => <li key={x.text} className="flex items-center gap-2 rounded-xl border border-line bg-paper px-3.5 py-2 leading-snug">{x.cord && <Dot c={x.cord} />}{x.text}</li>)}</ul>}
           {s.warning && <p className="mt-6 rounded-2xl border border-mustard bg-mustard-wash px-5 py-4 leading-snug"><strong className="font-semibold">জরুরি: </strong>{s.warning}</p>}
-          {counted && <div className="mt-4"><TenRowsNote product={p.id} turns={s.id.includes("grow-") ? p.base?.turns : undefined} walls={s.id.includes("rows-") ? wallsOf(p).filter((w) => p.id !== "trio" || w.label === part?.nameBn) : []} /></div>}
+          {counted && <div className="mt-4"><TenRowsNote product={p.id} turns={s.id.includes("grow-") ? (part?.disc ?? p.base)?.turns : undefined} walls={s.id.includes("rows-") ? wallsOf(p).filter((w) => p.id !== "trio" || w.label === part?.nameBn) : []} /></div>}
           <div className="mt-6">
             <Rows rows={[["বানাচ্ছেন", s.making], ["মাপ", s.dims?.map((d) => <span key={d} className="block">{d}</span>)], ["কতবার", s.count], ["কোথা থেকে শুরু", s.start], ["কর্ড কোথায়", s.cord], ["সুচ কোথায়", s.needle], ["কোন দিকে", s.direction], ["ধরবেন যেভাবে", s.hold], ["খেয়াল রাখুন", s.look], ["শেষে যেমন হবে", <strong key="r" className="font-medium">{s.result}</strong>]]} />
           </div>

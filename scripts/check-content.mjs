@@ -70,11 +70,20 @@ for (const p of products) {
     ok(n === to + 1, `${tag}: stops at ${n - 1} of ${to}`);
   };
   const row = (r) => h.cordTable.find((x) => r.test(x.part));
-  if (p.id !== "quartet" && p.id !== "trio") {
+  if (isNew(p.id)) {
+    for (const c of p.components.filter((x) => x.disc)) {
+      cover(p.steps.filter((s) => s.id.startsWith(`${c.id}-grow`)), "coil", c.disc.shape === "oval" ? 2 : 4, c.disc.turns, c.disc.segs, `${p.id} ${c.id}`);
+      const one = cordsOfBase(c.disc), n = c.count ? Number(c.count.replace(/[^০-৯]/g, "").replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d))) : 1;
+      for (const x of c.cords) near(one[x.cord] * n, x.meters, 0.11, `${p.id} ${c.id} ${x.cord}`);
+    }
+    const parts = h.cordTable.filter((r) => !/^(যোগফল|১০%|মোট)/.test(r.part));
+    near(parts.reduce((a, r) => a + r.total, 0), h.cordTable.find((r) => r.part === "যোগফল").total, 0.06, `${p.id} cord sum`);
+  }
+  if (p.walls.length && p.id !== "trio") {
     cover(p.steps.filter((s) => s.id.startsWith("base-grow")), "coil", p.base.shape === "oval" ? 2 : 4, p.base.turns, p.base.segs, `${p.id} base`);
     cover(p.steps.filter((s) => s.id.startsWith("wall-rows")), "wall", 3, p.walls[0].spec.rows, p.walls[0].spec.segs, `${p.id} wall`);
   }
-  if (p.id !== "quartet") {
+  if (p.walls.length) {
     const base = cordsOfBase(p.base);
     if (p.id !== "trio") for (const c of CORDS) near(base[c], row(/^তলা/)[c], 0.11, `${p.id} base ${c}`);
     const wall = { ivory: 0, mustard: 0, sky: 0 };

@@ -100,7 +100,7 @@ function Size({ p }: { p: Product }) {
 function CordPlan({ p }: { p: Product }) {
   const h = handbook[p.id];
   const t = cordTotal(p);
-  const discs = p.id === "quartet";
+  const discs = !p.walls.length;
   return (
     <>
       <p>শুধু তিন রঙের ৪ মিমি নরম কটন কর্ড। এখানে সব পরিমাণ আনুমানিক।</p>
@@ -115,7 +115,7 @@ function CordPlan({ p }: { p: Product }) {
       </ul>
       <H2>কোন রঙ কোথায়</H2>
       <div className="grid gap-6 sm:grid-cols-2">
-        {(discs ? p.components.map((c) => ({ label: `${c.nameBn}: ${c.dims[2]}`, d: c.preview })) : [{ label: p.id === "trio" ? "নীল পাত্রের তলা। অন্য দুটির তলাও একই মাপের, নিজের রঙে।" : "তলা", d: { k: "coil" as const, base: p.base!, from: 1, to: p.base!.turns } }]).map((x) => (
+        {(discs ? p.components.map((c) => ({ label: p.id === "quartet" ? `${c.nameBn}: ${c.dims[2]}` : `${c.nameBn}${c.count ? `, ${c.count}` : ""}`, d: c.preview })) : [{ label: p.id === "trio" ? "নীল পাত্রের তলা। অন্য দুটির তলাও একই মাপের, নিজের রঙে।" : "তলা", d: { k: "coil" as const, base: p.base!, from: 1, to: p.base!.turns } }]).map((x) => (
           <figure key={x.label}><Zoom label={x.label} className="bg-sky-wash"><Diagram d={x.d} /></Zoom><figcaption className="mt-2 text-[15px] font-medium">{x.label}</figcaption></figure>
         ))}
         {p.walls.map((w) => <figure key={w.label}><Zoom label={`${w.label}: রঙ ও সারি`} className="bg-sky-wash"><WallColours wall={w.spec} /></Zoom><figcaption className="mt-2 text-[15px] font-medium">{w.label}: রঙ ও সারির নম্বর</figcaption></figure>)}
@@ -129,7 +129,7 @@ function CordPlan({ p }: { p: Product }) {
           <tbody>{cordRows(p).map((r) => <tr key={r.part} className={`border-b border-line ${r.part.startsWith("মোট") ? "font-semibold" : ""}`}><td className="py-2 pr-2 leading-snug">{r.part.replace(", ESTIMATED", " (আনুমানিক)")}</td>{CORDS.map((c) => <td key={c} className="py-2 text-right">{bnr(r[c])}</td>)}<td className="py-2 text-right">{bnr(r.total)}</td></tr>)}</tbody>
         </table>
       </div>
-      <p className="mt-3 text-[15px] text-soft">কর্ডের মোট ওজন আনুমানিক {p.weight}। একই রঙের তলা ও দেয়াল একটানা চলে, তাই এগুলোর জন্য আলাদা করে কাটবেন না। হ্যান্ডেল, স্ট্র্যাপ ও ফ্ল্যাপের কর্ড আলাদা।</p>
+      <p className="mt-3 text-[15px] text-soft">কর্ডের মোট ওজন আনুমানিক {p.weight}। {discs && p.origin ? "প্রতিটি অংশের কর্ড আলাদা।" : <>একই রঙের তলা ও দেয়াল একটানা চলে, তাই এগুলোর জন্য আলাদা করে কাটবেন না। হ্যান্ডেল, স্ট্র্যাপ ও ফ্ল্যাপের কর্ড আলাদা।</>}</p>
       <H2>জিনিসপত্র গুছিয়ে নিন</H2>
       <Checklist
         product={p.id}
@@ -139,6 +139,7 @@ function CordPlan({ p }: { p: Product }) {
           { id: "t:needle", title: "৯০ বা ১০০ নম্বর সুচ", detail: "আপনার মেশিনের সুচের ধরন মিলিয়ে, আগে নমুনায় পরীক্ষা করুন" },
           { id: "t:cut", title: "ধারালো কাঁচি, পিন, টেপ" },
           { id: "t:measure", title: "ফিতা, স্কেল, কলম" },
+          ...(p.tools ?? []).map((x) => ({ ...x, id: `t:${x.id}` })),
           ...(p.id === "trio" ? [{ id: "t:hand", title: "মোটা হাতের সুচ", detail: "তিন পাত্র জোড়ার জন্য" }] : []),
           ...(["harbour", "skyline", "cloud", "sky"].includes(p.id) ? [{ id: "t:paper", title: "কাগজ", detail: p.id === "sky" ? "ফ্ল্যাপের ছাঁচের জন্য" : "হ্যান্ডেলের ছাঁচের জন্য" }] : []),
         ]}

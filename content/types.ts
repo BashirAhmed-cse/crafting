@@ -1,6 +1,6 @@
 export type Cord = "ivory" | "mustard" | "sky";
 /** Products added after the handbook, from the owner's reference photos. */
-export type NewId = "haven";
+export type NewId = "haven" | "flourish";
 export type ProductId = "quartet" | "halo" | "honey" | "harbour" | "skyline" | "trio" | "cloud" | "sky" | NewId;
 
 /** The labels used everywhere to say how sure a figure is. */
@@ -59,6 +59,8 @@ export type Diagram =
   | { k: "coil"; base: BaseSpec; from: number; to: number }
   | { k: "wall"; wall: WallSpec; from: number; to: number }
   | { k: "u"; u: UShape; upTo: number }
+  /** A drawing made for one product. */
+  | { k: "draw"; d: Drawing }
   | { k: "hank"; cord: Cord; meters: string }
   | { k: "scene"; id: SceneId; v?: Record<string, number | string>; caption?: string };
 
@@ -105,6 +107,8 @@ export interface Component {
   count?: string;
   preview: Diagram;
   dims: string[];
+  /** Coil this part is made of, when it is not the main base. */
+  disc?: BaseSpec;
   cords: { cord: Cord; meters: number | null }[];
   cordNote?: string;
   start: string;
@@ -168,6 +172,8 @@ export interface Product {
   assemblyNote: string;
   steps: Step[];
   extraChecks: { id: string; title: string; detail: string }[];
+  /** Things to gather besides cord, thread and the usual tools. */
+  tools?: { id: string; title: string; detail?: string }[];
   palettes?: Palette[];
   /** Only for products that come from a reference photo and not from the handbook. */
   origin?: { photo: { src: string; w: number; h: number }; seen: string[]; changed: string[]; unknown: string[] };

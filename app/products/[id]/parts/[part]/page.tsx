@@ -24,7 +24,7 @@ export default async function Part({ params }: PageProps<"/products/[id]/parts/[
   const steps = p.steps.filter((s) => s.part === c.id);
   const walls = wallsOf(p);
   const onlyWall = p.id === "trio" ? walls.filter((w) => w.label === c.nameBn) : c.id === "wall" ? walls : [];
-  const turns = c.id === "base" || p.id === "trio" || p.id === "quartet" ? p.base?.turns : undefined;
+  const turns = c.disc ? c.disc.turns : c.id === "base" || p.id === "trio" || p.id === "quartet" ? p.base?.turns : undefined;
   return (
     <Page>
       <Back href={`/products/${p.id}/components`}>{p.name}: সব অংশ</Back>

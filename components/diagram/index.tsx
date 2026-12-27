@@ -25,6 +25,7 @@ export function captionOf(d: D): string {
     case "coil": return d.from === 1 && d.to === d.base.turns ? `উপর থেকে দেখা, মোট ${bn(d.base.turns)} পাক` : `উপর থেকে দেখা: গাঢ় অংশ এই ধাপের পাক ${bn(d.from)}–${bn(d.to)}`;
     case "wall": return `সামনে থেকে দেখা: গাঢ় অংশ এই ধাপের সারি ${bn(d.from)}–${bn(d.to)}`;
     case "u": return d.upTo === 0 ? "কাগজের ছাঁচ" : `${bn(d.upTo)} সারি পর্যন্ত`;
+    case "draw": return d.d.caption;
     case "hank": return `এই রঙটি নিন, ${d.meters}`;
   }
 }
@@ -260,6 +261,7 @@ export function Diagram({ d }: { d: D }) {
     case "coil": return <Coil base={d.base} from={d.from} to={d.to} />;
     case "wall": return <Wall wall={d.wall} from={d.from} to={d.to} />;
     case "u": return <U u={d.u} upTo={d.upTo} />;
+    case "draw": return <DrawingSvg d={d.d} title={d.d.caption} />;
     case "hank":
       return (
         <div className="relative aspect-[4/3] w-full">
