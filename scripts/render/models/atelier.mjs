@@ -37,7 +37,7 @@ const strap = (m, place, from, to, turn = false) => {
   const q = turn ? (v) => [-v[0], -v[1], v[2]] : (v) => v;
   const c = Math.ceil((to - from) / 0.3);
   const at = (s, u, k = 0) => { const f = place(s); return { p: q(f.p.map((v, i) => v + f.w[i] * u + f.n[i] * k)), n: q(f.n) }; };
-  for (let r = 0; r < 6; r++) m.cord(Array.from({ length: c + 1 }, (_, i) => at(from + ((to - from) * i) / c, (r - 2.5) * 0.4)), "ivory");
+  for (let r = 0; r < 6; r++) m.cord(Array.from({ length: c + 1 }, (_, i) => at(from + ((to - from) * i) / c, (r - 2.5) * 0.4)), "mustard");
   for (const side of [1, -1]) for (let r = 0; r < 5; r++) { const n = Math.round((to - from) / 0.105); m.thread(Array.from({ length: n }, (_, i) => at(from + ((to - from) * i) / n, (r - 2) * 0.4 + (i % 2 ? 0.12 : -0.12), side * 0.205).p)); }
 };
 /** Dense seams that hold the strap on the wall. */
@@ -55,7 +55,7 @@ const stage = (row, to, len) => (m) => { wallTo(row)(m); for (const t of [false,
 const loose = (p) => Array.from({ length: 60 }, (_, i) => [p[0] + (i + 1) * 0.3, p[1] + 0.036 * i, 0.2]);
 const along = (s, q, a, b, up = 0.7) => () => Array.from({ length: 15 }, (_, i) => { const f = s.point(q, a + ((b - a) * i) / 14).p; return [f[0], f[1], f[2] + up]; });
 const atelier = {
-  hero: { eye: [-34, -92, 48], at: [0, 0, 23], fov: 33, W: 1100, H: 1100, draw: all },
+  hero: { eye: [-46, -88, 44], at: [0, 0, 23], fov: 31, W: 1100, H: 1000, draw: all },
   views: Object.fromEntries(Object.entries(regions).map(([k, region]) => [k, { region, draw: all }])),
   frames: {
     1: { eye: [0, -18, 22], at: [2, 0, 0], fov: 38, draw: (m) => base.sew(m, 0.76, 2.02, { threads: false, tail: loose }) },
@@ -65,7 +65,7 @@ const atelier = {
     5: { eye: [-15, -44, 28], at: [0, -4, 1.5], fov: 40, draw: stage(10, 3, 30) },
     6: { eye: [-20, -60, 36], at: [0, -4, 7], fov: 38, draw: stage(40, 15, 46) },
     7: { eye: [-14, -48, 42], at: [-1, -10, 28], fov: 22, draw: all },
-    8: { eye: [40, -86, 56], at: [0, 0, 23], fov: 36, draw: all },
+    8: { eye: [38, -84, 40], at: [0, 0, 23], fov: 33, draw: all },
   },
 };
 export default atelier;
