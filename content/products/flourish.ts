@@ -3,7 +3,7 @@ import { asPart, rimSteps, roundBase, scene, sym } from "../builders";
 import { cordSteps, finishSteps, ironStep, M, machineSteps, measures, techniqueSteps } from "../common";
 import { fresh } from "../new/adapt";
 import { draw, foot, move, num, pin, pointer, text, zig, type Pt } from "../new/draw";
-import { bigCm, BIG, cordsFor, endDisc, endX, flourish as data, LINK, layout, mainDisc, oneScroll, plan, region, scrollCm, scrollPart, scrollPath, scrollSvg, scrolls, seams, SMALL, smallCm, total, touch } from "../new/flourish";
+import { bigCm, BIG, cordsFor, endDisc, endX, flourish as data, LINK, layout, mainDisc, oneScroll, plan, region, scrollCm, scrollPart, scrollPath, scrollSvg, scrolls, seams, SMALL, total, touch } from "../new/flourish";
 import { drawing, hoursOf, rings, totalOf, weightOf } from "../new/spec";
 import type { Diagram, Product, Step } from "../types";
 
