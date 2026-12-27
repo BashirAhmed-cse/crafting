@@ -44,9 +44,9 @@ export function sheet({ straight = 0, profile, at = [0, 0], flip = false }) {
     for (const side of [1, -1]) {
       let z = [], k = 0;
       for (let u = Math.max(1, from); u <= Math.min(to, profile.length) - 1; k++) {
-        const c = point(step(u) + 0.5 + (k % 2 ? 0.36 : -0.36), u % 1);
+        const c = point(step(u) + 0.5 + (k % 2 ? 0.31 : -0.31), u % 1);
         z.push([0, 1, 2].map((i) => c.p[i] + c.n[i] * side * 0.205));
-        u += 0.15 / c.len;
+        u += 0.21 / c.len;
       }
       model.thread(z);
     }

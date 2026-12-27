@@ -61,7 +61,7 @@ export default async function StepPage({ params }: PageProps<"/products/[id]/ste
           {p.origin && (
             <div className="mt-8">
               <h2 className="mb-3 text-xl">এগোনোর আগে মিলিয়ে নিন</h2>
-              <Checklist product={p.id} items={[{ id: `s:${s.id}:r`, title: s.result }, ...(s.dims?.length ? [{ id: `s:${s.id}:d`, title: "মাপ মিলেছে", detail: s.dims.join(", ") }] : []), { id: `s:${s.id}:l`, title: "এটি দেখেছি", detail: s.look }]} />
+              <Checklist product={p.id} items={[{ id: `s:${s.id}:r`, title: s.result }, ...(s.dims?.some((d) => !s.result.includes(d)) ? [{ id: `s:${s.id}:d`, title: "মাপ মিলেছে", detail: s.dims.join(", ") }] : []), { id: `s:${s.id}:l`, title: "এটি দেখেছি", detail: s.look }]} />
             </div>
           )}
           <div className="mt-5 grid grid-cols-2 gap-2.5">

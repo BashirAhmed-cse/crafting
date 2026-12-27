@@ -140,7 +140,7 @@ function Wall({ wall, from, to }: { wall: WallSpec; from: number; to: number }) 
       <T x={xr + 8} y={Math.min(y0 - 6, (y0 + top) / 2 + 2)} s={18} a="start">{bnr(heightAt(wall, to))}</T>
       <T x={xr + 8} y={Math.min(y0 + 12, (y0 + top) / 2 + 20)} s={15} a="start">সেমি</T>
       <ellipse cx={cx} cy={top} rx={wt} ry={Math.min(9, wt * 0.08)} fill="none" stroke={INK} strokeWidth={2.4} />
-      <T x={cx} y={Math.max(22, top - 18)} s={18}>চারপাশ {cm(aroundAt(wall, to))}</T>
+      <T x={cx} y={wall.rise ? y0 - hAll - 16 : Math.max(22, top - 18)} s={18}>চারপাশ {cm(aroundAt(wall, to))}</T>
       <Line d={`M${cx - all - 20} ${y0 + 4}H${cx + all + 20}`} w={4} />
       <T x={cx} y={y0 + 34} s={16}>তলা (টেবিলে)</T>
     </svg>

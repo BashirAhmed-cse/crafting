@@ -29,7 +29,7 @@ export class Model {
       s += Math.hypot(...sub(pts[i].p, pts[i - 1].p));
     }
   }
-  thread(pts, r = 0.028) { for (let i = 1; i < pts.length; i++) this.capsule(pts[i - 1], pts[i], r, "thread"); }
+  thread(pts, r = 0.023) { for (let i = 1; i < pts.length; i++) this.capsule(pts[i - 1], pts[i], r, "thread"); }
 }
 
 function build(data) {
