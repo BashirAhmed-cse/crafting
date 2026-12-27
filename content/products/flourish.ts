@@ -153,7 +153,7 @@ export const flourish: Product = {
   id: "flourish", name: "Flourish Table Runner", kind: "টেবিল রানার", groups: ["dining", "decor"], levels: ["beginner", "intermediate"], difficulty: "সহজ থেকে মাঝারি",
   short: "তিনটি সাদা চাকতি এক সারিতে, চারপাশে ছয়টি নীল S-নকশা।",
   size: `${bnr(total.length)} × ${cm(total.width)}`, hours: hoursOf(data.cordTable, [1, 2]), weight: weightOf(data.cordTable), cordM: totalOf(data.cordTable), threadM: data.threadM,
-  hero: { src: "/new/flourish.jpg", w: 1100, h: 780 },
+  hero: { src: "/new/flourish.jpg", w: 1100, h: 620 },
   feasible: "সম্ভব মনে হয়। চাকতি সহজ, আসল পরীক্ষা ছোট পাক ও ছোট ছোট জোড়া।",
   explain: ["মাঝে একটি বড় গোল চাকতি, দুই পাশে দুটি ছোট।", "চাকতির মাঝের চার খাঁজে চারটি S-নকশা বসে, আর দুই মাথায় দুটি।", "সবকিছু এক কর্ড পুরু ও সমতল, তাই টেবিলে শুয়ে থাকে।"],
   features: ["বড় চাকতি ৩৬ পাক, ব্যাস ২৮.৮ সেমি", "ছোট চাকতি ২টি, ২২ পাক, ব্যাস ১৭.৬ সেমি", "S-নকশা ৬টি, প্রতিটি এক টুকরা কর্ডে", "চাকতিতে কোনো রঙ বদল নেই"],

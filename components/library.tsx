@@ -66,7 +66,7 @@ export function Library({ items }: { items: CardData[] }) {
           </button>
         ))}
       </div>
-      <p className="mb-4 text-[15px] text-soft" aria-live="polite">{bn(list.length)}টি পণ্য, সহজ থেকে কঠিন</p>
+      <p className="mb-4 text-[15px] text-soft" aria-live="polite">{bn(list.length)}টি পণ্য</p>
       {list.length ? (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{list.map((p, i) => <ProductCard key={p.id} p={p} eager={i < 2} />)}</div>
       ) : (

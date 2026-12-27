@@ -40,7 +40,7 @@ const all = (m) => { discs(m); for (const s of scrolls) scroll(m, s); joints(m);
 const loose = (p) => Array.from({ length: 60 }, (_, i) => [p[0] + (i + 1) * 0.3, p[1] + 0.05 * i, 0.2]);
 const ring = (s, q, a, b) => () => Array.from({ length: 15 }, (_, i) => { const f = s.point(q, a + ((b - a) * i) / 14).p; return [f[0], f[1], 0.9]; });
 const flourish = {
-  hero: { eye: [-24, -50, 62], at: [-2.5, -1, 0], fov: 47, W: 1100, H: 780, draw: all },
+  hero: { eye: [-24, -50, 62], at: [-2.5, -1, 0], fov: 38.5, W: 1100, H: 620, draw: all },
   views: { top: { region, draw: all }, bottom: { region, draw: all }, side: { region: sideRegion, from: "front", draw: all } },
   frames: {
     1: { eye: [0, -11, 14], at: [1.5, 0, 0], fov: 36, draw: (m) => big.sew(m, 0.35, 7, { tail: loose }), arrow: ring(big, 7.6, 0.08, 0.32) },
