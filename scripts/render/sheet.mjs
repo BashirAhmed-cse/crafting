@@ -6,7 +6,7 @@ const RINGSTEP = 0.33;
  * profile[i] = { r, z, nr, nz, cord }: distance from the core, height and sheet normal of cord i (from 1).
  * Point of the sheet at row q (may be a fraction) and share t (0 to 1) of the way round, from the middle of the back.
  */
-export function sheet({ straight = 0, profile, at = [0, 0], flip = false }) {
+export function sheet({ straight = 0, profile, at = [0, 0], flip = false, rot = 0 }) {
   const s = straight / 2;
   const P = (q) => {
     const i = Math.max(0, Math.min(profile.length - 1, q - 1)), a = profile[Math.floor(i)], b = profile[Math.min(profile.length - 1, Math.floor(i) + 1)], k = i - Math.floor(i);
@@ -24,7 +24,8 @@ export function sheet({ straight = 0, profile, at = [0, 0], flip = false }) {
     else if (d < s + 2 * arc + straight) { const a = -Math.PI / 2 - (d - s - arc - straight) / r; cx = Math.cos(a); cy = Math.sin(a); x = -s + r * cx; y = r * cy; }
     else { x = -s + (d - s - 2 * arc - straight); y = r; cx = 0; cy = 1; }
     const l = Math.hypot(nr, nz) || 1;
-    return { p: [at[0] + (flip ? -x : x), at[1] + y, z], n: [((flip ? -cx : cx) * nr) / l, (cy * nr) / l, nz / l], len };
+    const C = Math.cos(rot), S = Math.sin(rot), X = flip ? -x : x, N = flip ? -cx : cx;
+    return { p: [at[0] + X * C - y * S, at[1] + X * S + y * C, z], n: [((N * C - cy * S) * nr) / l, ((N * S + cy * C) * nr) / l, nz / l], len };
   };
   /** Sew from the start of row `from` up to the start of row `to` (fractions allowed). All rows: 1 to rows + 1. */
   const sew = (model, from, to, { threads = true, tail } = {}) => {
