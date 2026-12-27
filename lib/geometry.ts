@@ -1,0 +1,45 @@
+import type { BaseSpec, Cord, WallSpec } from "@/content/types";
+
+/** The handbook counts one sewn row as 0.4 cm (ten rows = 4.0 cm). Not yet tested on her machine. */
+export const ROW = 0.4;
+/** The handbook weight guess, in grams per metre. */
+export const GRAMS = [7, 8] as const;
+
+export const roundDiameter = (turns: number, row = ROW) => 2 * row * turns;
+export const ovalSize = (straight: number, turns: number, row = ROW) => ({ length: straight + 2 * row * turns, width: 2 * row * turns });
+/** Cord in one turn, cm: two straights plus a circle through the middle of the cord. */
+export const turnCm = (n: number, straight = 0, row = ROW) => 2 * straight + Math.PI * (2 * row * n - row);
+export const baseCm = (from: number, to: number, straight = 0, row = ROW) => {
+  let t = 0;
+  for (let n = from; n <= to; n++) t += turnCm(n, straight, row);
+  return t;
+};
+
+/** Outer distance around the wall at row n, read between two rows of the handbook table. */
+export function aroundAt(wall: WallSpec, n: number) {
+  const t = wall.table;
+  if (n <= t[0].n) return t[0].around;
+  for (let i = 1; i < t.length; i++)
+    if (n <= t[i].n) {
+      const a = t[i - 1];
+      const b = t[i];
+      return a.around + ((b.around - a.around) * (n - a.n)) / (b.n - a.n);
+    }
+  return t[t.length - 1].around;
+}
+/** Cord for wall rows. Row 1 is the last turn of the base, so it is never counted here. */
+export const wallCm = (wall: WallSpec, from: number, to: number) => {
+  let t = 0;
+  for (let n = Math.max(2, from); n <= to; n++) t += aroundAt(wall, n) - Math.PI * ROW;
+  return t;
+};
+export const cordsOfBase = (b: BaseSpec): Record<Cord, number> => {
+  const r = { ivory: 0, mustard: 0, sky: 0 };
+  for (const s of b.segs) r[s.cord] += baseCm(s.from, s.to, b.straight) / 100;
+  return r;
+};
+export const cordsOfWall = (w: WallSpec): Record<Cord, number> => {
+  const r = { ivory: 0, mustard: 0, sky: 0 };
+  for (const s of w.segs) r[s.cord] += wallCm(w, s.from, s.to) / 100;
+  return r;
+};

@@ -1,0 +1,108 @@
+/** Run with: node scripts/check-content.mjs  (checks the guides against the handbook data) */
+import { registerHooks } from "node:module";
+import { existsSync, readFileSync } from "node:fs";
+import { pathToFileURL, fileURLToPath } from "node:url";
+import path from "node:path";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+registerHooks({
+  resolve(spec, ctx, next) {
+    let s = spec;
+    if (s.startsWith("@/")) s = pathToFileURL(path.join(root, s.slice(2))).href;
+    if (s.startsWith(".") && ctx.parentURL) s = new URL(s, ctx.parentURL).href;
+    if (s.startsWith("file:") && !/\.\w+$/.test(s)) {
+      const f = fileURLToPath(s);
+      s = pathToFileURL(existsSync(`${f}.ts`) ? `${f}.ts` : path.join(f, "index.ts")).href;
+    }
+    return s.endsWith(".json") ? { url: s, format: "module", shortCircuit: true } : next(s, ctx);
+  },
+  load(url, ctx, next) {
+    return url.endsWith(".json") ? { format: "module", shortCircuit: true, source: `export default ${readFileSync(fileURLToPath(url), "utf8")}` } : next(url, ctx);
+  },
+});
+const { products, stages } = await import("@/content/products");
+const { handbook, symbols, adjust } = await import("@/content/handbook");
+const { mistakes } = await import("@/content/mistakes");
+const { topicById, topics } = await import("@/content/knowledge");
+const { turnCm, cordsOfBase, cordsOfWall, aroundAt } = await import("@/lib/geometry");
+
+const bad = [];
+const ok = (c, m) => { if (!c) bad.push(m); };
+const near = (a, b, t, m) => ok(Math.abs(a - b) <= t, `${m}: ${a.toFixed(2)} vs handbook ${b}`);
+const CORDS = ["ivory", "mustard", "sky"];
+
+ok(products.length === 8, "eight products");
+ok(topics.length === 14, "fourteen topics");
+for (const p of products) {
+  const h = handbook[p.id];
+  const ids = p.steps.map((s) => s.id);
+  ok(new Set(ids).size === ids.length, `${p.id}: repeated step id ${ids.filter((x, i) => ids.indexOf(x) !== i)}`);
+  const order = p.steps.map((s) => stages.findIndex((x) => x.id === s.stage));
+  ok(order.every((x, i) => !i || x >= order[i - 1]), `${p.id}: stages out of order`);
+  const used = new Set(p.steps.map((s) => s.source));
+  h.steps.forEach((s, i) => ok(used.has(i + 1), `${p.id}: handbook step ${i + 1} (${s.title}) is not used`));
+  for (const s of p.steps) {
+    ok(s.diagrams.length, `${p.id}/${s.id}: no picture`);
+    ok(!s.part || p.components.some((c) => c.id === s.part), `${p.id}/${s.id}: unknown part ${s.part}`);
+    ok(s.stage !== "components" || s.part, `${p.id}/${s.id}: no part`);
+    ok(!s.topic || topicById(s.topic), `${p.id}/${s.id}: topic`);
+    ok(!s.source || h.steps[s.source - 1], `${p.id}/${s.id}: source ${s.source}`);
+    for (const m of s.mistakes ?? []) ok(mistakes[m], `${p.id}/${s.id}: mistake ${m}`);
+    for (const d of s.diagrams) {
+      if (d.k === "symbol") ok(symbols[d.id], `${p.id}/${s.id}: symbol ${d.id}`);
+      if (d.k === "frame") ok(h.steps[d.step - 1]?.frame !== undefined && existsSync(path.join(root, `public/handbook/steps/${d.product}-${h.steps[d.step - 1].frame}.webp`)), `${p.id}/${s.id}: frame ${d.step}`);
+    }
+  }
+  for (const c of p.closeUps) ok(h.steps[c.step - 1]?.frame !== undefined, `${p.id}: close-up ${c.step}`);
+  for (const c of p.components) ok(p.steps.some((s) => s.part === c.id), `${p.id}/${c.id}: no steps`);
+  // Every base turn and wall row is covered once, in order and in the right colour.
+  const cover = (steps, k, from, to, segs, tag) => {
+    let n = from;
+    for (const s of steps) {
+      const d = s.diagrams[0];
+      if (d.k !== k || !s.needs?.[0]?.cord) continue;
+      if (d.from !== n) { ok(false, `${tag}: expected ${n}, found ${d.from}`); return; }
+      const g = segs.find((x) => d.from >= x.from && d.to <= x.to);
+      ok(g && s.needs[0].cord === g.cord, `${tag}: colour at ${d.from}–${d.to}`);
+      n = d.to + 1;
+    }
+    ok(n === to + 1, `${tag}: stops at ${n - 1} of ${to}`);
+  };
+  const row = (r) => h.cordTable.find((x) => r.test(x.part));
+  if (p.id !== "quartet" && p.id !== "trio") {
+    cover(p.steps.filter((s) => s.id.startsWith("base-grow")), "coil", p.base.shape === "oval" ? 2 : 4, p.base.turns, p.base.segs, `${p.id} base`);
+    cover(p.steps.filter((s) => s.id.startsWith("wall-rows")), "wall", 3, p.walls[0].spec.rows, p.walls[0].spec.segs, `${p.id} wall`);
+  }
+  if (p.id !== "quartet") {
+    const base = cordsOfBase(p.base);
+    if (p.id !== "trio") for (const c of CORDS) near(base[c], row(/^তলা/)[c], 0.11, `${p.id} base ${c}`);
+    const wall = { ivory: 0, mustard: 0, sky: 0 };
+    for (const w of p.walls) for (const c of CORDS) wall[c] += cordsOfWall(w.spec)[c];
+    for (const c of CORDS) near(wall[c], row(/দেয়াল/)[c], 0.25, `${p.id} wall ${c}`);
+  }
+  const t = h.rowTables.find((x) => x.kind === "base");
+  for (const r of t.rows) {
+    near(turnCm(r.n, p.base.straight), r.cm, 0.06, `${p.id} turn ${r.n}`);
+    const g = p.base.segs.find((s) => r.n >= s.from && r.n <= s.to);
+    ok(g.cord === (p.id === "trio" ? "sky" : r.cord), `${p.id} turn ${r.n}: colour`);
+  }
+  h.rowTables.filter((x) => x.kind === "wall").forEach((w, i) => {
+    const spec = (p.walls.find((x) => w.title.startsWith(x.label)) ?? p.walls[i]).spec;
+    for (const r of w.rows) {
+      const g = spec.segs.find((s) => r.n >= s.from && r.n <= s.to);
+      ok(g?.cord === r.cord, `${p.id} wall ${i} row ${r.n}: colour ${g?.cord} vs ${r.cord}`);
+      near(r.height, r.n * 0.4, 0.06, `${p.id} row ${r.n} height`);
+      near(aroundAt(spec, r.n), r.around, 0.01, `${p.id} row ${r.n} around`);
+    }
+    ok(spec.rows === w.rows[w.rows.length - 1].n, `${p.id} wall ${i}: rows`);
+  });
+  near(p.cordM, h.cordTable.find((r) => r.part.startsWith("মোট")).total, 0.001, `${p.id} total cord`);
+  for (const w of ["3.6", "3.8", "4.0", "4.2"]) {
+    const a = adjust[p.id][w];
+    near(Math.round((p.base.turns * 4) / +w), a.turns, 0, `${p.id} turns at ${w}`);
+    if (a.rows) near(Math.round((p.walls[0].spec.rows * 4) / +w), a.rows, 0, `${p.id} rows at ${w}`);
+  }
+}
+console.log(products.map((p) => `${p.id} ${p.steps.length} steps`).join(", "));
+if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
+console.log("All checks passed");

@@ -1,0 +1,87 @@
+# CottonCraft Studio: completion report
+
+## How to run it
+
+1. In `D:\Applications\craft`, run `npm start`. The production build is already made. After any code change, run `npm run build` first.
+2. On this computer, open http://localhost:3000.
+3. On the phone, join the same Wi-Fi and open `http://<this computer's IP>:3000`. It was http://192.168.0.104:3000 when tested, but the IP can change. `npm start` prints the current one next to "Network".
+4. If the phone cannot connect, Windows Firewall may be blocking Node.js. Allow it on private networks.
+
+The computer must stay on while the phone uses the app. Progress, records and photos are saved in the phone's browser, not on the computer. Use the backup button on the Records page now and then.
+
+## What the app does
+
+- **Home and Products:** eight products with large photos, size, difficulty, estimated cord and progress, plus filters and search.
+- **Product workspace:** nine stages from the finished look to the quality check, with a button that resumes at the right step.
+- **Guided steps:** one action per screen, with a diagram, Bengali instructions, materials, warnings, common mistakes and corrections. Progress saves automatically.
+- **Part guides:** size, colours, cord, starting point, direction, steps, checkpoints, mistakes and final inspection for each part.
+- **Ten-row test:** she types the measured width of ten rows, and the app shows adjusted turns and rows if it is not 4.0 cm.
+- **Tools:** cord calculator by colour and part, and size calculators for round, oval, wall rows and handles, each with its formula.
+- **Knowledge:** 14 technique topics and the full list of mistakes, with a button back to her step.
+- **Records:** actual cord, time, size, tested machine settings, problems, fixes and photos, kept apart from the handbook estimates.
+
+## Product guides completed
+
+| Product | Guided steps |
+|---|---|
+| Quartet Coaster Set | 80 |
+| Halo Decorative Tray | 58 |
+| Honey Bucket Bag | 65 |
+| Harbour Storage Basket | 75 |
+| Skyline Tote | 74 |
+| Trio Desk Organizer | 96 |
+| Cloud Shoulder Bag | 63 |
+| Sky Crossbody | 64 |
+
+These counts include the shared cord, machine and practice steps. Once she has done those for one product, she can tick them off quickly in the next.
+
+## Not verified yet
+
+No product has been made from these guides, so all sizes are proposed and all cord amounts are estimates.
+
+**Test these first**
+
+- **Ten rows = 4.0 cm.** Every turn and row count depends on this.
+- **Machine settings.** The starting values (zigzag about 0.5 cm, stitch about 0.3 cm, needle 90 or 100) come from articles about domestic machines, so test them on scraps on your industrial machine.
+- **Presser foot height.** Handle joins need about 0.8 cm of clearance.
+
+**By product**
+
+- **Quartet:** whether the needle holds the first two turns. Coaster 2 changes colour after two turns, but the handbook says to wind three first, so the guide winds two and marks it for testing.
+- **Halo:** whether a 32 cm base stays flat.
+- **Honey, Harbour and Skyline:** whether soft walls stand at 24, 26 and 32 cm.
+- **Trio:** whether a 9.6 cm pot clears the machine head. This is the riskiest product. The three pots are joined by hand sewing, as in the handbook.
+- **Cloud:** wall angles are starting guesses, and shoulder comfort is untested.
+- **Sky:** the button is decorative and does not close the bag.
+- **Honey and Sky straps, and all handles:** no load is proven. Hanging 3 kg for 10 minutes is a test, not a guarantee.
+
+**Where the handbook was silent or unclear**
+
+- Washing and cleaning are not covered. The guides mark that advice as added by us.
+- The handbook gives one cord total for the three Trio pots. The amount for each pot is calculated with the handbook's own formula.
+- The handbook says to keep all colour changes on one line, but tells you to keep two joins at least 3 cm apart on the first coaster. The guide follows the coaster instruction there.
+- The short oval practice piece is our addition.
+
+## Checks
+
+- Production build, type check and lint pass.
+- Turn sizes, wall rows, colours and cord totals match the handbook's tables. Every handbook step is used in a guide. Run it again with `node scripts/check-content.mjs`.
+- All 709 pages and 112 images load.
+- 212 pages were measured at 360 px and 1280 px wide, with no sideways overflow, missing pictures or browser errors. This covered every stage, part, topic and record page, and a sample of the step screens.
+- 36 interaction checks pass, including resume, un-ticking, zoom, the completion screen, photos after reload, and backup and restore.
+- Testing used Chrome on this computer at phone sizes. It has not been opened on a real phone yet.
+
+## Files
+
+**Changed:** `app/layout.tsx`, `app/page.tsx`, `app/globals.css`
+
+**Added**
+
+- `app/`: pages for `products`, `workshop`, `tools`, `knowledge` and `records`, plus `manifest.ts`, `not-found.tsx` and `icon.svg`
+- `components/`: `nav`, `ui`, `library`, `progress`, `player`, `checks`, `mistake`, `records`, `tools`, `zoom`, `stitch`, and the drawings in `diagram/`
+- `content/`: product guides in `products/`, shared steps, mistakes, knowledge topics, and handbook data in `generated/`
+- `lib/`: saving, photos, geometry, Bengali numbers and card data
+- `public/handbook/`: the handbook's pictures; `public/icon.svg`
+- `scripts/import-handbook.mjs` and `scripts/check-content.mjs`
+
+No packages were added, and nothing has been committed to git.

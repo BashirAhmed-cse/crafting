@@ -1,0 +1,17 @@
+import type { CardData } from "@/components/library";
+import type { ToolProduct } from "@/components/tools";
+import { handbook } from "@/content/handbook";
+import { products } from "@/content/products";
+import type { Product } from "@/content/types";
+import { CORD_NAME } from "./bn";
+import { shapeOf } from "./shape";
+
+/** Card data without step titles, to keep list pages light. */
+export const cards: CardData[] = products.map((p) => {
+  const shape = shapeOf(p);
+  return { id: p.id, name: p.name, kind: p.kind, short: p.short, size: p.size, difficulty: p.difficulty, cordM: p.cordM, hours: p.hours, hero: p.hero, tags: [...p.groups, ...p.levels], shape: { ...shape, steps: shape.steps.map((s) => ({ ...s, title: "" })) } };
+});
+export const cordRows = (p: Product) => handbook[p.id].cordTable.filter((r) => r.total > 0);
+export const cordTotal = (p: Product) => handbook[p.id].cordTable.find((r) => r.part.startsWith("মোট"))!;
+export const wallsOf = (p: Product) => p.walls.map((w) => ({ label: w.label, rows: w.spec.rows, segs: w.spec.segs.map((s) => ({ name: CORD_NAME[s.cord], to: s.to })) }));
+export const toolProducts: ToolProduct[] = products.map((p) => ({ id: p.id, name: p.name, turns: p.base!.turns, walls: wallsOf(p), parts: cordRows(p).filter((r) => !/^(যোগফল|১০%|মোট)/.test(r.part)).map(({ part, ivory, mustard, sky }) => ({ part, ivory, mustard, sky })) }));
