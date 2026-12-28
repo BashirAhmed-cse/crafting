@@ -1,5 +1,5 @@
 import { bn, bnr, cm, CORD_NAME, metres } from "@/lib/bn";
-import { aroundAt, baseCm, heightAt, ovalSize, roundDiameter, ROW, wallCm } from "@/lib/geometry";
+import { aroundAt, baseCm, baseSize, cordStraight, heightAt, roundDiameter, ROW, wallCm } from "@/lib/geometry";
 import type { BaseSpec, Cord, Diagram, ProductId, Seg, Step, SymbolId, UShape, WallSpec } from "./types";
 
 export const sym = (id: SymbolId, crop?: [number, number, number, number]): Diagram => ({ k: "symbol", id, crop });
@@ -110,11 +110,11 @@ function chunks(seg: Seg, start: number, size: number, stops: number[] = []) {
 }
 const sizeText = (b: BaseSpec, n: number) => {
   if (b.shape === "round") return `ব্যাস ${cm(roundDiameter(n))}`;
-  const o = ovalSize(b.straight, n);
+  const o = baseSize(b, n);
   return `${bnr(o.length)} × ${cm(o.width)}`;
 };
 
-function growSteps(o: {
+export function growSteps(o: {
   base: BaseSpec;
   startAt: number;
   size: number;
@@ -158,7 +158,7 @@ function growSteps(o: {
           tight ? "প্রতি ২ সেলাই পর থামুন। সুচ নিচে রেখে ফুট তুলে একটু ঘোরান।" : round ? "সুচ এক জায়গায় থাকবে। বাঁ হাতে কাজটি ধীরে ঘোরান।" : "সোজা অংশে সোজা চালান। দুই মাথায় এসে ধীরে ঘোরান।",
           stop ?? `শেষে টেবিলে রেখে মাপুন: ${sizeText(base, to)}।`,
         ],
-        needs: [{ cord: seg.cord, text: `${N[seg.cord]} কর্ড, এই ধাপে ${mean} ${metres(baseCm(from, to, base.straight) / 100)}` }],
+        needs: [{ cord: seg.cord, text: `${N[seg.cord]} কর্ড, এই ধাপে ${mean} ${metres(baseCm(from, to, cordStraight(base)) / 100)}` }],
         dims: [`${bn(to)} পাক শেষে ${sizeText(base, to)}`],
         cord: "নতুন কর্ড আগের পাকের গায়ে হালকা ছুঁয়ে থাকবে। টানবেন না, ঠেলবেন না।",
         needle: "দুই কর্ডের মাঝের খাঁজে, একবার বাঁ কর্ডে, একবার ডান কর্ডে।",
@@ -575,7 +575,7 @@ export function wallSteps(o: WallOpts): Step[] {
         ],
         needs: [{ cord: seg.cord, text: `${N[seg.cord]} কর্ড, এই ধাপে ${mean} ${metres(wallCm(w, from, to) / 100)}` }, { text: "ফিতা" }],
         dims: [`উচ্চতা ${cm(heightAt(w, to))}`, `চারপাশ (বাইরে) ${around(to)}`],
-        cord: "প্রতিটি নতুন সারি ঠিক আগের সারির ওপরে, ভেতরে বা বাইরে নয়।",
+        cord: w.curve ? "নতুন সারি আগের সারির ওপরে। এই ধাপের কোণ ঠিক রাখলে কর্ড নিজেই একটু বাইরে বা ভেতরে বসবে।" : "প্রতিটি নতুন সারি ঠিক আগের সারির ওপরে, ভেতরে বা বাইরে নয়।",
         needle: "দুই সারির মাঝের খাঁজে।",
         direction: "একই দিকে। নিচের অংশ আপনার থেকে দূরে যায়, ওপরের অংশ আপনার দিকে আসে।",
         hold: `বাঁ হাতে তলা ${hold}, ডান হাতে কর্ড ঢিলা ছাড়ুন। দেয়াল টেবিলে শোয়ানো।`,

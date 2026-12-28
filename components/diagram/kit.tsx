@@ -91,12 +91,12 @@ export const No = ({ x, y }: { x: number; y: number }) => (
   </g>
 );
 /** Path of coiled turns `from`..`to`. `k` is pixels per cm, `s` half the straight length in cm. */
-export function coilPath(from: number, to: number, k: number, s = 0) {
+export function coilPath(from: number, to: number, k: number, s = 0, gap = 0) {
   let d = "";
   const S = s * k;
   for (let n = from; n <= to; n++) {
-    const a = Math.max(0, 0.4 * (n - 1) - 0.2) * k;
-    const b = (0.4 * n - 0.2) * k;
+    const a = Math.max(0, gap + 0.4 * (n - 1) - 0.2) * k;
+    const b = (gap + 0.4 * n - 0.2) * k;
     const r = (a + b) / 2;
     d += `${n === from ? "M" : "L"}${-S} ${-a}L${S} ${-a}A${r} ${r} 0 0 1 ${S} ${b}L${-S} ${b}A${b} ${b} 0 0 1 ${-S} ${-b}`;
   }

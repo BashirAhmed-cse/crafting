@@ -1,6 +1,6 @@
 export type Cord = "ivory" | "mustard" | "sky";
 /** Products added after the handbook, from the owner's reference photos. */
-export type NewId = "haven" | "flourish" | "paw" | "ripple" | "atelier";
+export type NewId = "haven" | "flourish" | "paw" | "ripple" | "atelier" | "dawn" | "orb" | "harvest" | "gather";
 export type ProductId = "quartet" | "halo" | "honey" | "harbour" | "skyline" | "trio" | "cloud" | "sky" | NewId;
 
 /** The labels used everywhere to say how sure a figure is. */
@@ -20,6 +20,8 @@ export interface BaseSpec {
   turns: number;
   /** First straight cord in cm. 0 for round work. */
   straight: number;
+  /** Half the width of an opening left in the middle, in cm. The first turn goes around it. */
+  open?: number;
   segs: Seg[];
 }
 export interface WallPoint {
@@ -35,6 +37,8 @@ export interface WallSpec {
   topW: number;
   /** Height added by one row in cm. 0.4 unless the wall leans. */
   rise?: number;
+  /** The lean changes from row to row, so height and width are read from the table, which then has every row. */
+  curve?: true;
   table: WallPoint[];
 }
 export interface UShape {
@@ -165,7 +169,8 @@ export interface Product {
   closeUps: { step: number; label: string }[];
   measures: Measure[];
   base?: BaseSpec;
-  walls: { label: string; spec: WallSpec }[];
+  /** `part` and `count`: a second kind of wall made several times, such as the five bowls of a set. */
+  walls: { label: string; spec: WallSpec; part?: string; count?: number }[];
   /** Where each colour goes, in the order she will use it. */
   cordOrder: string[];
   components: Component[];
@@ -176,6 +181,8 @@ export interface Product {
   tools?: { id: string; title: string; detail?: string }[];
   palettes?: Palette[];
   /** Only for products that come from a reference photo and not from the handbook. */
+  /** What the coiled base is called on this product, when it does not end up at the bottom. */
+  baseName?: string;
   origin?: { photo: { src: string; w: number; h: number }; seen: string[]; changed: string[]; unknown: string[] };
 }
 

@@ -7,7 +7,7 @@ const { products, stages } = await import("@/content/products");
 const { handbook, symbols, adjust } = await import("@/content/handbook");
 const { mistakes } = await import("@/content/mistakes");
 const { topicById, topics } = await import("@/content/knowledge");
-const { turnCm, cordsOfBase, cordsOfWall, aroundAt, heightAt } = await import("@/lib/geometry");
+const { turnCm, cordStraight, cordsOfBase, cordsOfWall, aroundAt, heightAt } = await import("@/lib/geometry");
 
 const { isNew, newIds } = await import("@/content/new-ids");
 
@@ -60,7 +60,7 @@ for (const p of products) {
   const cover = (steps, k, from, to, segs, tag) => {
     let n = from;
     for (const s of steps) {
-      const d = s.diagrams[0];
+      const d = s.diagrams.find((x) => x.k === k) ?? s.diagrams[0];
       if (d.k !== k || !s.needs?.[0]?.cord) continue;
       if (d.from !== n) { ok(false, `${tag}: expected ${n}, found ${d.from}`); return; }
       const g = segs.find((x) => d.from >= x.from && d.to <= x.to);
@@ -85,14 +85,19 @@ for (const p of products) {
   }
   if (p.walls.length) {
     const base = cordsOfBase(p.base);
-    if (p.id !== "trio") for (const c of CORDS) near(base[c], row(/^তলা/)[c], 0.11, `${p.id} base ${c}`);
+    if (p.id !== "trio") for (const c of CORDS) near(base[c], row(/^তলা|^ছাদ/)[c], 0.11, `${p.id} base ${c}`);
     const wall = { ivory: 0, mustard: 0, sky: 0 };
-    for (const w of p.walls) for (const c of CORDS) wall[c] += cordsOfWall(w.spec)[c];
+    for (const w of p.walls.filter((x) => !x.part)) for (const c of CORDS) wall[c] += cordsOfWall(w.spec)[c];
+    for (const w of p.walls.filter((x) => x.part)) {
+      cover(p.steps.filter((s) => s.id.startsWith(`${w.part}-rows`)), "wall", 3, w.spec.rows, w.spec.segs, `${p.id} ${w.part}`);
+      const c = p.components.find((x) => x.id === w.part);
+      for (const x of CORDS) near(cordsOfWall(w.spec)[x] * w.count, c.cords.find((y) => y.cord === x)?.meters ?? 0, 0.11, `${p.id} ${w.part} ${x}`);
+    }
     for (const c of CORDS) near(wall[c], row(/দেয়াল/)[c], 0.25, `${p.id} wall ${c}`);
   }
   const t = h.rowTables.find((x) => x.kind === "base");
   for (const r of t.rows) {
-    near(turnCm(r.n, p.base.straight), r.cm, 0.06, `${p.id} turn ${r.n}`);
+    near(turnCm(r.n, cordStraight(p.base)), r.cm, 0.06, `${p.id} turn ${r.n}`);
     const g = p.base.segs.find((s) => r.n >= s.from && r.n <= s.to);
     ok(g.cord === (p.id === "trio" ? "sky" : r.cord), `${p.id} turn ${r.n}: colour`);
   }

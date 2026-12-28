@@ -1,5 +1,5 @@
 import { bn, bnr, cm } from "@/lib/bn";
-import { cordsOfBase, cordsOfWall, ovalSize, ROW, turnCm } from "@/lib/geometry";
+import { aroundAt, baseSize, cordsOfBase, cordsOfWall, cordStraight, heightAt, ROW, turnCm } from "@/lib/geometry";
 import type { BaseRow, CordRow, Drawing, HandbookProduct, WallRow } from "../handbook";
 import type { BaseSpec, Cord, NewId, Seg, WallSpec } from "../types";
 
@@ -11,7 +11,7 @@ const HEX: Record<Cord, string> = { ivory: "#f0e8d6", mustard: "#d9a312", sky: "
 const CORDS: Cord[] = ["ivory", "mustard", "sky"];
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-export const base = (straight: number, bands: [Cord, number][]): BaseSpec => ({ shape: straight ? "oval" : "round", straight, turns: bands[bands.length - 1][1], segs: segsOf(bands) });
+export const base = (straight: number, bands: [Cord, number][], open?: number): BaseSpec => ({ shape: straight ? "oval" : "round", straight, ...(open ? { open } : {}), turns: bands[bands.length - 1][1], segs: segsOf(bands) });
 export function segsOf(bands: [Cord, number][]): Seg[] {
   let from = 1;
   return bands.map(([cord, to]) => {
@@ -25,15 +25,36 @@ export function leaningWall(b: BaseSpec, bands: [Cord, number][], lean: number):
   const rows = bands[bands.length - 1][1];
   const out = ROW * Math.sin((lean * Math.PI) / 180);
   const up = ROW * Math.cos((lean * Math.PI) / 180);
-  const o = ovalSize(b.straight, b.turns);
+  const o = baseSize(b);
   const around = 2 * b.straight + Math.PI * o.width;
   const marks = [...new Set([1, 2, ...Array.from({ length: Math.floor(rows / 5) }, (_, i) => (i + 1) * 5), ...bands.map(([, n]) => n)])].sort((x, y) => x - y);
   return { rows, segs: segsOf(bands), bottomW: o.length, topW: o.length + 2 * out * rows, rise: up, table: marks.map((n) => ({ n, height: n * up, around: r1(around + 2 * Math.PI * out * n) })) };
 }
+/** Wall whose lean changes: `lean(n)` is the lean of row n in degrees from upright, outward above 0 and inward below. */
+export function curvedWall(b: BaseSpec, bands: [Cord, number][], lean: (n: number) => number): WallSpec {
+  const rows = bands[bands.length - 1][1];
+  const o = baseSize(b);
+  let r = 0;
+  let h = ROW;
+  const pts = Array.from({ length: rows }, (_, i) => {
+    if (i) {
+      const a = (lean(i + 1) * Math.PI) / 180;
+      r += ROW * Math.sin(a);
+      h += ROW * Math.cos(a);
+    }
+    return { r, h };
+  });
+  const around = 2 * b.straight + Math.PI * o.width;
+  return { rows, segs: segsOf(bands), bottomW: o.length, topW: o.length + 2 * r, curve: true, table: pts.map((p, i) => ({ n: i + 1, height: p.h, around: r1(around + 2 * Math.PI * p.r) })) };
+}
+/** Front width at row n. */
+const wideAt = (w: WallSpec, n: number) => (w.curve ? w.bottomW + (aroundAt(w, n) - w.table[0].around) / Math.PI : w.bottomW + ((w.topW - w.bottomW) * n) / w.rows);
+/** Widest part of a rounded wall, and the row it is at. */
+export const widest = (w: WallSpec) => w.table.reduce((a, p) => (wideAt(w, p.n) > a.width + 1e-6 ? { n: p.n, width: wideAt(w, p.n), height: p.height } : a), { n: 1, width: w.bottomW, height: 0 });
 export const topSize = (b: BaseSpec, w: WallSpec) => {
-  const o = ovalSize(b.straight, b.turns);
+  const o = baseSize(b);
   const grow = w.topW - w.bottomW;
-  return { length: o.length + grow, width: o.width + grow, height: w.rows * (w.rise ?? ROW) };
+  return { length: o.length + grow, width: o.width + grow, height: heightAt(w, w.rows) };
 };
 
 /* ------------------------------------------------------------------ tables */
@@ -41,15 +62,15 @@ export const baseTable = (b: BaseSpec, title = "তলার প্রতি প
   let total = 0;
   const rows: BaseRow[] = Array.from({ length: b.turns }, (_, i) => {
     const n = i + 1;
-    const c = turnCm(n, b.straight);
-    const o = ovalSize(b.straight, n);
+    const c = turnCm(n, cordStraight(b));
+    const o = baseSize(b, n);
     total += c / 100;
     return { n, cord: b.segs.find((s) => n >= s.from && n <= s.to)!.cord, length: r1(o.length), width: r1(o.width), cm: r1(c), totalM: Math.round(total * 100) / 100 };
   });
   return { title, kind: "base" as const, rows };
 };
 export const wallTable = (w: WallSpec, title = "দেয়ালের মাপ মিলানোর টেবিল") => {
-  const rows: WallRow[] = w.table.filter((p) => p.n > 1).map((p) => ({ n: p.n, cord: w.segs.find((s) => p.n >= s.from && p.n <= s.to)!.cord, height: r1(p.height), around: r1(p.around) }));
+  const rows: WallRow[] = w.table.filter((p) => p.n > 1 && (!w.curve || p.n === 2 || p.n % 5 === 0 || w.segs.some((s) => s.to === p.n))).map((p) => ({ n: p.n, cord: w.segs.find((s) => p.n >= s.from && p.n <= s.to)!.cord, height: r1(p.height), around: r1(p.around) }));
   return { title, kind: "wall" as const, rows };
 };
 type Amount = Record<Cord, number>;
@@ -119,7 +140,9 @@ export const pic = (id: NewId, view: string, r: Region) => `<image href="/new/${
 
 /** The five views of a basket or tray that stands on a flat base. */
 export function basketRegions(b: BaseSpec, w: WallSpec): Record<"front" | "back" | "side" | "top" | "bottom", Region> {
-  const t = topSize(b, w);
+  const top = topSize(b, w);
+  const belly = w.curve ? widest(w).width - w.topW : 0;
+  const t = { ...top, length: top.length + belly, width: top.width + belly };
   const g = (x: number, y: number): Region => [-x / 2 - 0.5, -y / 2 - 0.5, x + 1, y + 1].map(r1) as Region;
   const up = (x: number): Region => [-x / 2 - 0.5, -t.height - 0.9, x + 1, t.height + 1.2].map(r1) as Region;
   return { front: up(t.length), back: up(t.length), side: up(t.width), top: g(t.length, t.width), bottom: g(t.length, t.width) };
@@ -127,7 +150,7 @@ export function basketRegions(b: BaseSpec, w: WallSpec): Record<"front" | "back"
 export function basketViews(id: NewId, b: BaseSpec, w: WallSpec): Drawing[] {
   const R = basketRegions(b, w);
   const t = topSize(b, w);
-  const o = ovalSize(b.straight, b.turns);
+  const o = baseSize(b);
   const g = Math.max(t.length, 14) * 0.09;
   const L = t.length / 2;
   const W = t.width / 2;
@@ -154,12 +177,14 @@ export function basketViews(id: NewId, b: BaseSpec, w: WallSpec): Drawing[] {
 const stadium = (s: number, r: number) => `M${f(-s)} ${f(-r)}H${f(s)}A${f(r)} ${f(r)} 0 0 1 ${f(s)} ${f(r)}H${f(-s)}A${f(r)} ${f(r)} 0 0 1 ${f(-s)} ${f(-r)}Z`;
 /** Rings of a flat piece seen from above. */
 export function rings(b: BaseSpec, cx = 0, cy = 0) {
+  const gap = b.open ?? 0;
   let s = `<g transform="translate(${f(cx)} ${f(cy)})">`;
-  for (const g of [...b.segs].reverse()) for (let n = g.to; n >= g.from; n--) s += `<path d="${stadium(b.straight / 2, ROW * n)}" fill="${HEX[g.cord]}" stroke="#12303f" stroke-opacity="0.5" stroke-width="0.05"/>`;
+  for (const g of [...b.segs].reverse()) for (let n = g.to; n >= g.from; n--) s += `<path d="${stadium(b.straight / 2, gap + ROW * n)}" fill="${HEX[g.cord]}" stroke="#12303f" stroke-opacity="0.5" stroke-width="0.05"/>`;
+  if (gap) s += `<path d="${stadium(b.straight / 2, gap)}" fill="#fff" stroke="#12303f" stroke-width="0.08"/>`;
   return s + "</g>";
 }
 export function basePart(b: BaseSpec, caption: string): Drawing {
-  const o = ovalSize(b.straight, b.turns);
+  const o = baseSize(b);
   const L = o.length / 2;
   const W = o.width / 2;
   const g = Math.max(o.length, 14) * 0.09;
@@ -172,15 +197,25 @@ export function basePart(b: BaseSpec, caption: string): Drawing {
 }
 export function wallPart(b: BaseSpec, w: WallSpec, caption: string): Drawing {
   const t = topSize(b, w);
-  const up = w.rise ?? ROW;
-  const half = (n: number) => (w.bottomW + ((w.topW - w.bottomW) * n) / w.rows) / 2;
+  const half = (n: number) => wideAt(w, n) / 2;
+  const y = (n: number) => f(-heightAt(w, n));
   let s = "";
   for (let n = 1; n <= w.rows; n++) {
     const c = w.segs.find((g) => n >= g.from && n <= g.to)!.cord;
-    s += `<path d="M${f(-half(n - 1))} ${f(-(n - 1) * up)}L${f(-half(n))} ${f(-n * up)}H${f(half(n))}L${f(half(n - 1))} ${f(-(n - 1) * up)}Z" fill="${HEX[c]}" stroke="#12303f" stroke-opacity="0.5" stroke-width="0.05"/>`;
+    s += `<path d="M${f(-half(n - 1))} ${y(n - 1)}L${f(-half(n))} ${y(n)}H${f(half(n))}L${f(half(n - 1))} ${y(n - 1)}Z" fill="${HEX[c]}" stroke="#12303f" stroke-opacity="0.5" stroke-width="0.05"/>`;
   }
   const L = t.length / 2;
   const g = Math.max(t.length, 14) * 0.09;
+  if (w.curve) {
+    const m = widest(w);
+    const M = m.width / 2;
+    return drawing(caption, [-M, -t.height, 2 * M, t.height], s, [
+      { t: `তলা ${cm(w.bottomW)}`, h: [-w.bottomW / 2, w.bottomW / 2, g], from: 0 },
+      { t: `মুখ ${cm(t.length)}`, h: [-L, L, -t.height - g], from: -t.height },
+      { t: `সবচেয়ে চওড়া ${cm(m.width)}`, h: [-M, M, -m.height] },
+      { t: cm(t.height), v: [0, -t.height, M + g], from: L },
+    ]);
+  }
   return drawing(caption, [-L, -t.height, 2 * L, t.height], s, [
     { t: cm(w.bottomW), h: [-w.bottomW / 2, w.bottomW / 2, g], from: 0 },
     { t: `উপরে ${cm(t.length)}`, h: [-L, L, -t.height - g], from: -t.height },

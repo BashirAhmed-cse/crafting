@@ -177,7 +177,7 @@ export function TenRowsNote({ product, turns, walls }: { product: string; turns?
     <div className="rounded-2xl border border-mustard bg-mustard-wash px-5 py-4 leading-snug">
       <p className="font-medium">আপনার ১০ সারি {bn(w)} সেমি। তৈরি মাপ ঠিক রাখতে সংখ্যা বদলান:</p>
       <ul className="mt-2 space-y-1">
-        {turns && <li>তলা: {bn(turns)} পাকের বদলে {bn(scaled(turns, w))} পাক</li>}
+        {turns && <li>{product === "dawn" ? "ছাদ" : "তলা"}: {bn(turns)} পাকের বদলে {bn(scaled(turns, w))} পাক</li>}
         {walls.map((x) => (
           <li key={x.label}>
             {x.label}: {bn(x.rows)} সারির বদলে {bn(scaled(x.rows, w))} সারি

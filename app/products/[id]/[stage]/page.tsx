@@ -10,6 +10,7 @@ import { Origin, Palettes } from "@/components/origin";
 import { Back, btn, Card, Dot, Figure, H2, List, More, Page, Rows, secondary, Tag } from "@/components/ui";
 import { Zoom } from "@/components/zoom";
 import { handbook } from "@/content/handbook";
+import { showsLabels } from "@/content/new-ids";
 import { productById, products, stageIndex, stages, stepsOf } from "@/content/products";
 import type { Cord, Product, StageId } from "@/content/types";
 import { bn, bnr, cm, CORD_FULL, CORD_NAME, metres } from "@/lib/bn";
@@ -115,7 +116,7 @@ function CordPlan({ p }: { p: Product }) {
       </ul>
       <H2>কোন রঙ কোথায়</H2>
       <div className="grid gap-6 sm:grid-cols-2">
-        {(discs ? p.components.map((c) => ({ label: p.id === "quartet" ? `${c.nameBn}: ${c.dims[2]}` : `${c.nameBn}${c.count ? `, ${c.count}` : ""}`, d: c.preview })) : [{ label: p.id === "trio" ? "নীল পাত্রের তলা। অন্য দুটির তলাও একই মাপের, নিজের রঙে।" : "তলা", d: { k: "coil" as const, base: p.base!, from: 1, to: p.base!.turns } }]).map((x) => (
+        {(discs ? p.components.map((c) => ({ label: p.id === "quartet" ? `${c.nameBn}: ${c.dims[2]}` : `${c.nameBn}${c.count ? `, ${c.count}` : ""}`, d: c.preview })) : [{ label: p.id === "trio" ? "নীল পাত্রের তলা। অন্য দুটির তলাও একই মাপের, নিজের রঙে।" : p.baseName ?? "তলা", d: { k: "coil" as const, base: p.base!, from: 1, to: p.base!.turns } }]).map((x) => (
           <figure key={x.label}><Zoom label={x.label} className="bg-sky-wash"><Diagram d={x.d} /></Zoom><figcaption className="mt-2 text-[15px] font-medium">{x.label}</figcaption></figure>
         ))}
         {p.walls.map((w) => <figure key={w.label}><Zoom label={`${w.label}: রঙ ও সারি`} className="bg-sky-wash"><WallColours wall={w.spec} /></Zoom><figcaption className="mt-2 text-[15px] font-medium">{w.label}: রঙ ও সারির নম্বর</figcaption></figure>)}
@@ -198,6 +199,7 @@ export default async function Stage({ params }: PageProps<"/products/[id]/[stage
         {s.id === "components" && (
           <>
             <p className="mb-5">{p.components.length === 1 ? "একটি অংশ" : `${bn(p.components.length)}টি অংশ`}, এই ক্রমে বানাবেন। একটি অংশ শেষ করে পরেরটি ধরুন।</p>
+            {showsLabels(p.id) && <div className="mb-5 flex flex-wrap gap-2"><Tag s="proposed" /><Tag s="estimated" /></div>}
             <TenRowsNote product={p.id} turns={p.base?.turns} walls={wallsOf(p)} />
             <ol className="mt-5 space-y-4">
               {p.components.map((c, n) => (
@@ -225,6 +227,7 @@ export default async function Stage({ params }: PageProps<"/products/[id]/[stage
         {s.id === "quality" && (
           <>
             <p className="mb-5">পণ্যটি সামনে রেখে এক এক করে দেখুন। ঠিক থাকলে টিক দিন।</p>
+            {showsLabels(p.id) && <div className="mb-5"><Tag s="proposed" /></div>}
             <Checklist product={p.id} items={qualityOf(p)} />
             <Finish shape={shapeOf(p)} />
           </>
