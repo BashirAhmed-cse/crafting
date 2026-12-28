@@ -2,25 +2,35 @@ import { bn, bnr, cm, metres } from "@/lib/bn";
 import { asPart, rimSteps, roundBase, scene, sym } from "../builders";
 import { cordSteps, finishSteps, ironStep, M, machineSteps, measures, techniqueSteps } from "../common";
 import { fresh } from "../new/adapt";
-import { draw, foot, move, num, pin, pointer, text, zig, type Pt } from "../new/draw";
-import { bigCm, BIG, cordsFor, endDisc, endX, flourish as data, LINK, layout, mainDisc, oneScroll, plan, region, scrollCm, scrollPart, scrollPath, scrollSvg, scrolls, seams, SMALL, total, touch } from "../new/flourish";
+import { cordLine, draw, foot, line, move, num, pin, pointer, text, zig, type Pt } from "../new/draw";
+import { bigCm, BIG, cordsFor, CUT, endDisc, endX, flourish as data, LINK, layout, mainDisc, oneScroll, plan, region, scrollCm, scrollPart, scrollPath, scrollSvg, scrolls, seams, SMALL, smallCm, total, touch } from "../new/flourish";
 import { drawing, hoursOf, rings, totalOf, weightOf } from "../new/spec";
 import type { Diagram, Product, Step } from "../types";
 
 const row = (part: RegExp) => data.cordTable.find((r) => part.test(r.part))!;
-const CUT = Math.ceil((scrollCm * 1.1) / 5) * 5; // cut length with 10% to spare
-const M1 = Math.round(bigCm + (CUT - scrollCm) / 2);
-const M2 = Math.round(M1 + LINK);
+const r1 = (v: number) => Math.round(v * 10) / 10;
+const M1 = r1(bigCm);
+const L1 = r1(LINK);
+const S1 = r1(smallCm);
+const REST = r1(L1 + S1); // from the end of the sewn large coil to the cut
 const S = "sky" as const;
 
 /* ---------------------------------------------------------------- drawings */
 const straight = (n: number): Diagram => {
   const k = 26 / CUT;
   const x = (v: number) => -13 + v * k;
-  return draw(drawing(n === 0 ? `এক টুকরা কর্ড, ${bn(CUT)} সেমি` : "দুই দাগের মাঝখানটি সোজা থাকবে", [-13, -1, 26, 2],
+  return draw(drawing(n === 0 ? `এক টুকরা কর্ড, ${bn(CUT)} সেমি` : "১ নম্বর দাগ: বড় পাক এখানে শেষ হবে", [-13, -1, 26, 2],
     `<path d="M-13 0H13" stroke="#12303f" stroke-width="0.8"/><path d="M-13 0H13" stroke="#6fb2dc" stroke-width="0.58"/>` +
-    (n ? [M1, M2].map((v, i) => `<path d="M${x(v)} -0.8V0.8" stroke="#12303f" stroke-width="0.22"/>${num(x(v), -2.1, i + 1, 1.15)}`).join("") : ""),
-    n ? [{ t: `${bn(M1)} সেমি`, h: [-13, x(M1), 2.2], from: 0 }, { t: `${bn(CUT - M2)} সেমি`, h: [x(M2), 13, 2.2], from: 0 }] : [{ t: `${bn(CUT)} সেমি`, h: [-13, 13, 2.2], from: 0 }]));
+    (n ? `<path d="M${x(M1)} -0.8V0.8" stroke="#12303f" stroke-width="0.22"/>${num(x(M1), -2.1, 1, 1.15)}` : ""),
+    n ? [{ t: cm(M1), h: [-13, x(M1), 2.2], from: 0 }] : [{ t: `${bn(CUT)} সেমি`, h: [-13, 13, 2.2], from: 0 }]));
+};
+/** Large coil sewn, the rest of the cord pulled out straight: where mark 2 goes and where to cut. */
+const trimmed = (): Diagram => {
+  const q = p.link[0], x0 = q[0], y = -q[1], k = 0.7, x2 = x0 + L1 * k, x3 = x0 + REST * k, x4 = x0 + (CUT - M1) * k;
+  return draw(drawing("সেলাই করা পাকের পাশ থেকে মেপে ৩ নম্বরে কাটুন", [-3, y - 3.4, x4 + 3.6, 7.6],
+    cordLine(`M${x3 + 0.5} ${y}H${x4}`, S, 0.4) + cordLine(`M${x0} ${y}H${x3}`, S) + cordLine(line(flipY(p.big)), S) + zig(flipY(p.big.slice(40)), 0.13, 0.2) +
+    [x0, x2].map((x, i) => `<path d="M${x} ${y - 0.7}V${y + 0.7}" stroke="#12303f" stroke-width="0.2"/>${num(x, y - 1.6, i + 1, 1)}`).join("") + `<path d="M${x3 - 0.4} ${y + 0.9}L${x3 + 0.6} ${y - 0.9}" stroke="#12303f" stroke-width="0.24"/>${num(x3, y - 1.8, 3, 1)}`,
+    [{ t: bnr(L1), h: [x0, x2, y + 2.4], from: y }, { t: cm(S1), h: [x2, x3, y + 2.4], from: y }]));
 };
 const box: [number, number, number, number] = [-3.2, -3.4, 14.2, 6.6];
 const p = scrollPath(oneScroll);
@@ -33,8 +43,8 @@ const bigOnly = (stage: "wind" | "sew"): Diagram => draw(drawing(stage === "wind
   scrollSvg(oneScroll, S, { small: 0 }) + (stage === "wind" ? pin(-3, -0.9, 2.4, 0.9) + pin(-0.9, 2.9, 0.9, -2.4) + move(curl(0, 3, -160, -95), 0.2) : zig(flipY(p.big.slice(40)), 0.13, 0.2) + move(curl(0, 3, -160, -95), 0.2) + num(p.link[0][0] + 0.2, -p.link[0][1] - 1, 1, 0.9)), []));
 const smallOnly = (stage: "wind" | "sew"): Diagram => draw(drawing(stage === "wind" ? "ছোট পাক: অন্য মাথা থেকে, একই দিকে ঘুরিয়ে" : "ছোট পাক সেলাই, হাতের চাকায়", box,
   scrollSvg(oneScroll, S) + zig(flipY(p.big.slice(40)), 0.13, 0.2) + (stage === "wind" ? pin(5.4, -0.7, 9.7, 0.7) + move(curl(8, 2.2, -160, -80), 0.2) : zig(flipY(p.small.slice(40)), 0.12, 0.18) + num(p.link[1][0] - 0.4, -p.link[1][1] + 1.1, 2, 0.9)), []));
-const six = draw(drawing("ছয়টি একই মাপের, দুই দিকেই বসানো যায়", [-3.2, -3, 27, 14],
-  [0, 1, 2, 3].map((i) => `<g transform="translate(${(i % 2) * 13.6} ${Math.floor(i / 2) * 7.5})">${scrollSvg({ ...oneScroll, mirror: i % 2 === 1 }, S)}</g>`).join("") + text(5, 4.4, "এক পিঠ", 1.2) + text(18.6, 4.4, "উল্টো পিঠ", 1.2), []));
+const six = draw(drawing("ছয়টি একই মাপের, ৪টি সোজা আর ২টি উল্টে বসবে", [-3.2, -3, 27, 14],
+  [0, 1, 2, 3].map((i) => `<g transform="translate(${(i % 2) * 13.6} ${Math.floor(i / 2) * 7.5})">${scrollSvg({ ...oneScroll, mirror: i % 2 === 1 }, S)}</g>`).join("") + text(5, 4.4, "সোজা", 1.2) + text(18.6, 4.4, "উল্টানো", 1.2), []));
 /** Part of the runner, with extra marks on it. */
 const near = (caption: string, b: [number, number, number, number], upTo: number, extra: string, dims: Parameters<typeof drawing>[3] = []): Diagram => draw(drawing(caption, b, `<svg x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" viewBox="${b.join(" ")}">${plan(undefined, upTo, upTo > 3)}</svg>${extra}`, dims));
 const whole = (caption: string, upTo: number, extra = ""): Diagram => draw(drawing(caption, region, plan(undefined, upTo, false) + extra, []));
@@ -47,42 +57,47 @@ const scrollSteps: Step[] = asPart({ product: "flourish", part: "scroll", what: 
   {
     id: "cut", title: `নীল কর্ড ${bn(CUT)} সেমি করে ৬ টুকরা কাটুন`, start: "কর্ডের টেপ দেওয়া মাথা থেকে।",
     action: [`নীল কর্ড থেকে ${bn(CUT)} সেমি মেপে কাটুন।`, "একই মাপে মোট ৬টি টুকরা করুন।", "প্রতি টুকরার দুই মাথা তেরছা করে কাটুন।"],
-    needs: [{ cord: S, text: `নীল কর্ড, ৬ টুকরায় ${metres((CUT * 6) / 100)}` }, { text: "ফিতা, ধারালো কাঁচি" }], dims: [`প্রতি টুকরা ${bn(CUT)} সেমি`, `হিসাবে লাগে ${bnr(scrollCm)} সেমি, বাকিটা বাড়তি`],
+    needs: [{ cord: S, text: `নীল কর্ড, ৬ টুকরায় ${metres((CUT * 6) / 100)}` }, { text: "ফিতা, ধারালো কাঁচি" }], dims: [`প্রতি টুকরা ${bn(CUT)} সেমি`, `S-এ লাগে আনুমানিক ${bnr(scrollCm)} সেমি`, `বাড়তি প্রায় ${cm(CUT - scrollCm)} পরে কেটে ফেলবেন`],
     count: "৬ টুকরা", look: "ছয়টি পাশাপাশি রাখলে সমান লম্বা কি না।", result: "ছয়টি সমান নীল টুকরা, দুই মাথা তেরছা।", warning: "আগে একটিই কেটে একটি S বানান। মাপ মিললে বাকি পাঁচটি কাটুন।", mistakes: ["count"], diagrams: [straight(0), scene("slantCut", { cord: S })], source: 3, topic: "curves", status: "prototype",
   },
   {
-    id: "marks", title: "কর্ডে দুটি দাগ দিন", start: "বড় পাকের দিকের মাথা থেকে।",
-    action: [`এক মাথা থেকে ${bn(M1)} সেমি মেপে ১ নম্বর দাগ দিন।`, `সেখান থেকে আরও ${bn(M2 - M1)} সেমি দূরে ২ নম্বর দাগ দিন।`, "দুই দাগের মাঝের অংশ সোজা থাকবে, পেঁচানো হবে না।"],
-    needs: [{ text: "ফিতা, কলম" }], dims: [`বড় পাকের অংশ ${bn(M1)} সেমি`, `মাঝের সোজা অংশ ${bn(M2 - M1)} সেমি`, `ছোট পাকের অংশ ${bn(CUT - M2)} সেমি`],
-    look: "কর্ড টেনে লম্বা করে মাপেননি তো।", result: "দুটি পরিষ্কার দাগ।", mistakes: ["count"], diagrams: [straight(1)], source: 3, topic: "curves", status: "prototype",
+    id: "marks", title: "কর্ডে ১ নম্বর দাগ দিন", start: "বড় পাকের দিকের মাথা থেকে।",
+    action: ["কর্ড টেবিলে সোজা রাখুন, টানবেন না।", `এক মাথা থেকে ${cm(M1)} মেপে ১ নম্বর দাগ দিন।`, "বাকি অংশে এখন দাগ দেবেন না। বড় পাক সেলাইয়ের পর মাপবেন।"],
+    needs: [{ text: "ফিতা, কলম" }], dims: [`বড় পাকের অংশ আনুমানিক ${cm(M1)}`],
+    look: "কর্ড টেনে লম্বা করে মাপেননি তো।", result: "একটি পরিষ্কার দাগ।", mistakes: ["count"], diagrams: [straight(1)], source: 3, topic: "curves", status: "prototype",
   },
   {
-    id: "bigwind", title: `লম্বা মাথা থেকে ${bn(BIG)} পাক পেঁচান`, start: "কর্ডের লম্বা দিকের মাথা মাঝখানে রেখে।",
-    action: ["লম্বা দিকের তেরছা মাথা মাঝখানে রাখুন।", `ঘড়ির কাঁটার দিকে ${bn(BIG)} পাক পেঁচান, ১ নম্বর দাগ পর্যন্ত।`, "আড়াআড়ি দুটি পিন দিন।"],
+    id: "bigwind", title: `দাগের দিকের মাথা থেকে ${bn(BIG)} পাক পেঁচান`, start: "১ নম্বর দাগের কাছের মাথা মাঝখানে রেখে।",
+    action: ["১ নম্বর দাগের কাছের তেরছা মাথা মাঝখানে রাখুন।", `ঘড়ির কাঁটার দিকে ${bn(BIG)} পাক পেঁচান, ১ নম্বর দাগ পর্যন্ত।`, "আড়াআড়ি দুটি পিন দিন।"],
     needs: [{ cord: S, text: "এক টুকরা নীল কর্ড" }, { text: "২টি পিন" }], dims: ["ব্যাস ৪.৮ সেমি"], cord: "প্রতিটি পাক আগের পাকের গায়ে, টেবিলের ওপর সমতল।", direction: "উপর থেকে দেখলে ঘড়ির কাঁটার দিকে।", hold: "বাঁ হাতে পাক চেপে ধরুন, ডান হাতে পেঁচান।", count: `${bn(BIG)} পাক`,
-    look: "দাগটি পাকের কিনারায় এসেছে কি না।", result: "গোল পাক, ব্যাস ৪.৮ সেমি, একটি কর্ড পাশে বেরিয়ে আছে।", warning: "দাগ আগে বা পরে পড়লেও ৬ পাকেই থামুন। পাক সংখ্যাই আসল।", mistakes: ["center", "count"], diagrams: [bigOnly("wind")], source: 3, topic: "round", status: "prototype",
+    look: "দাগটি পাকের কিনারায় এসেছে কি না।", result: "গোল পাক, ব্যাস ৪.৮ সেমি, একটি কর্ড পাশে বেরিয়ে আছে।", warning: "দাগ আগে বা পরে পড়লেও ৬ পাকেই থামুন। পাক সংখ্যাই আসল, বাকিটা পরের ধাপে মেপে কাটবেন।", mistakes: ["center", "count"], diagrams: [bigOnly("wind")], source: 3, topic: "round", status: "prototype",
   },
   {
     id: "bigsew", title: "বড় পাক মাঝখান থেকে সেলাই করুন", start: "ঠিক মাঝখান থেকে।",
-    action: ["মাঝখানের ওপর দিয়ে আড়াআড়ি দুইবার সেলাই করে আটকান, তারপর পিন খুলুন।", "মাঝের খাঁজ ধরে জিগজ্যাগ দিয়ে বাইরে আসুন।", "১ নম্বর দাগে এসে ১ সেমি পেছনে, ১ সেমি সামনে সেলাই দিয়ে থামুন।"],
+    action: ["মাঝখানের ওপর দিয়ে আড়াআড়ি দুইবার সেলাই করে আটকান, তারপর পিন খুলুন।", "মাঝের খাঁজ ধরে জিগজ্যাগ দিয়ে বাইরে আসুন।", "৬ পাক শেষে ১ সেমি পেছনে, ১ সেমি সামনে সেলাই দিয়ে থামুন।"],
     needle: "দুই কর্ডের মাঝের খাঁজে, একবার বাঁ কর্ডে, একবার ডান কর্ডে।", direction: "মাঝখান থেকে বাইরে, ঘড়ির কাঁটার দিকে।", hold: "প্রতি ২ সেলাই পর সুচ নিচে রেখে ফুট তুলে একটু ঘোরান।", dims: ["শেষে ১ সেমি পেছনে, ১ সেমি সামনে"],
-    look: "শেষ পাকটি দাগ পর্যন্ত জোড়া লেগেছে কি না।", result: "শক্ত গোল পাক, টানলে খোলে না।", warning: "মাঝের সোজা অংশে সেলাই করবেন না।", mistakes: ["center", "miss", "bowl"], diagrams: [bigOnly("sew"), sym("curve")], source: 3, topic: "round", status: "prototype",
+    look: "শেষ পাকটি শেষ পর্যন্ত জোড়া লেগেছে কি না।", result: "শক্ত গোল পাক, টানলে খোলে না।", warning: "মাঝের সোজা অংশে সেলাই করবেন না।", mistakes: ["center", "miss", "bowl"], diagrams: [bigOnly("sew"), sym("curve")], source: 3, topic: "round", status: "prototype",
+  },
+  {
+    id: "trim", title: "মেপে বাড়তি কর্ড কেটে ফেলুন", start: "সেলাই করা বড় পাক যেখানে শেষ, সেখান থেকে।",
+    action: ["বড় পাক থেকে বেরোনো কর্ড সোজা করে রাখুন, টানবেন না।", `পাকের পাশ থেকে ${cm(L1)} মেপে ২ নম্বর দাগ দিন। এই অংশ সোজা থাকবে।`, `সেখান থেকে আরও ${cm(S1)} মেপে ৩ নম্বর দাগ দিন।`, "৩ নম্বরে তেরছা করে কাটুন। বাড়তি টুকরা ফেলে দিন।"],
+    needs: [{ text: "ফিতা, কলম, ধারালো কাঁচি" }], dims: [`সোজা অংশ ${cm(L1)}`, `ছোট পাকের অংশ আনুমানিক ${cm(S1)}`, `মোট ${cm(REST)} রেখে বাকিটা কাটা`], look: "মাপ শুরু হয়েছে পাকের পাশ থেকে, কর্ডের মাথা থেকে নয়।", result: `পাকের পর ঠিক ${cm(REST)} কর্ড, মাথা তেরছা।`, warning: "বাড়তি রেখে দিলে মাঝের অংশ লম্বা হয়ে যায়, S খাঁজে বসে না।", mistakes: ["count"], diagrams: [trimmed(), scene("slantCut", { cord: S })], source: 3, topic: "curves", status: "prototype",
   },
   {
     id: "smallwind", title: `অন্য মাথা থেকে ${bn(SMALL)} পাক পেঁচান`, start: "কর্ডের অন্য মাথা মাঝখানে রেখে।",
-    action: ["অন্য তেরছা মাথা মাঝখানে রাখুন।", `এটিও ঘড়ির কাঁটার দিকে ${bn(SMALL)} পাক পেঁচান, ২ নম্বর দাগ পর্যন্ত।`, "একটি পিন দিন। উপর থেকে দেখলে পুরোটা S-এর মতো হবে।"],
+    action: ["এইমাত্র কাটা তেরছা মাথা মাঝখানে রাখুন।", `এটিও ঘড়ির কাঁটার দিকে ${bn(SMALL)} পাক পেঁচান, ২ নম্বর দাগ পর্যন্ত।`, "একটি পিন দিন। উপর থেকে দেখলে পুরোটা S-এর মতো হবে।"],
     needs: [{ text: "১টি পিন" }], dims: ["ব্যাস ৩.২ সেমি", "দুই পাকের মাঝখান থেকে মাঝখান ৮ সেমি"], direction: "বড় পাকের মতোই ঘড়ির কাঁটার দিকে।", hold: "বড় পাক টেবিলে চেপে রাখুন, যেন উল্টে না যায়।", count: `${bn(SMALL)} পাক`,
     look: "এক পাক কর্ডের ওপরে আর অন্যটি নিচে, S-এর মতো হয়েছে কি না।", result: "দুই মাথায় দুটি পাক, মাঝে সোজা কর্ড।", warning: "উল্টো দিকে পেঁচালে S না হয়ে C হয়ে যাবে।", mistakes: ["count", "twist"], diagrams: [smallOnly("wind"), draw(scrollPart())], source: 3, topic: "curves", status: "prototype",
   },
   {
     id: "smallsew", title: "ছোট পাক হাতের চাকায় সেলাই করুন", start: "ছোট পাকের ঠিক মাঝখান থেকে।",
-    action: ["মাঝখানের ওপর দিয়ে আড়াআড়ি সেলাই করে পিন খুলুন।", "হাতের চাকা ঘুরিয়ে, এক এক সেলাই করে খাঁজ ধরে বাইরে আসুন।", "২ নম্বর দাগে এসে ১ সেমি পেছনে, ১ সেমি সামনে সেলাই দিন।"],
+    action: ["মাঝখানের ওপর দিয়ে আড়াআড়ি সেলাই করে পিন খুলুন।", "হাতের চাকা ঘুরিয়ে, এক এক সেলাই করে খাঁজ ধরে বাইরে আসুন।", "২ নম্বর দাগে এসে ১ সেমি পেছনে, ১ সেমি সামনে সেলাই দিয়ে সুতা কাটুন।"],
     needle: "দুই কর্ডের মাঝের খাঁজে।", direction: "মাঝখান থেকে বাইরে।", hold: "প্রতি সেলাইয়ে থেমে কাজ একটু ঘোরান। আঙুল সুচ থেকে ৩ সেমি দূরে।", dims: ["ব্যাস ৩.২ সেমি"],
-    look: "সুচ সোজা অংশে চলে গেছে কি না।", result: "দুটি শক্ত পাক, মাঝে একটি খোলা কর্ড।", warning: "এত ছোট গোল আপনার মেশিনে ঘোরানো যায় কি না, এই প্রথমটিতেই দেখুন। না পারলে ছোট পাক ৫ পাকের (৪ সেমি) করুন, ছয়টিতেই।", mistakes: ["center", "miss", "skip"], diagrams: [smallOnly("sew"), { k: "frame", product: "flourish", step: 3 }], source: 3, topic: "round", status: "prototype",
+    look: "সুচ সোজা অংশে চলে গেছে কি না।", result: "দুটি শক্ত পাক, মাঝে একটি খোলা কর্ড।", warning: "এত ছোট গোল আপনার মেশিনে ঘোরানো যায় কি না, এই প্রথমটিতেই দেখুন। না পারলে ছোট পাক মোটা হাতের সুচে সেলাই করুন, মাপ একই থাকবে।", mistakes: ["center", "miss", "skip"], diagrams: [smallOnly("sew"), { k: "frame", product: "flourish", step: 3 }], source: 3, topic: "round", status: "prototype",
   },
   {
     id: "six", title: "মোট ৬টি বানিয়ে মিলান", start: "প্রথম S-টি নমুনা হিসেবে সামনে রেখে।",
-    action: ["একই ভাবে আরও ৫টি S বানান।", "একটির ওপর আরেকটি রেখে মিলান।", "উল্টে দিলে S উল্টো দিকে ঘোরে। জোড়ার সময় ২টি উল্টে বসবে।"],
+    action: ["একই ভাবে আরও ৫টি S বানান।", "একটির ওপর আরেকটি রেখে মিলান।", "উল্টে দিলে S উল্টো দিকে ঘোরে। জোড়ার সময় ১ ও ৩ নম্বর খাঁজের ২টি উল্টে বসবে, বাকি ৪টি সোজা।"],
     needs: [{ cord: S, text: `বাকি ৫ টুকরা নীল কর্ড, ${metres((CUT * 5) / 100)}` }], dims: ["বড় পাক ৪.৮ সেমি", "ছোট পাক ৩.২ সেমি"], count: "মোট ৬টি", look: "দুই পাকের দূরত্ব সবগুলোতে একই কি না।", result: "ছয়টি একই মাপের S, টেবিলে সমতল।", mistakes: ["count", "notround", "bowl"], diagrams: [six], source: 3, topic: "quality", status: "prototype",
   },
 ]);
@@ -114,9 +129,9 @@ const join: Step[] = [
     look: "কাগজের দাগে রেখে দেখুন তিন চাকতি এখনো এক লাইনে কি না।", result: "তিন চাকতি এক টুকরা হয়েছে, সোজা লাইনে।", mistakes: ["miss", "oneside"], diagrams: [whole("দুই জায়গায় জোড়া, তিন চাকতি সোজা লাইনে", 3, seams.discRight + seams.discLeft + num(-14.4, -5, 1, 2) + num(14.4, -5, 2, 2))],
   },
   {
-    ...joinBase, id: "attach-notch", source: 5, title: "খাঁজে একটি S বসিয়ে পিন দিন", start: "ডান পাশের ওপরের খাঁজ থেকে।",
-    action: ["দুই চাকতির মাঝের খাঁজে S-এর বড় পাক বসান। এটি দুই চাকতিকেই ছোঁবে।", "ছোট পাক বড় চাকতির গায়ে লাগান।", "তিনটি ছোঁয়ার জায়গায় পিন দিন।"],
-    needs: [{ cord: S, text: "১টি S-নকশা" }, { text: "৩টি পিন" }], cord: "মাঝের সোজা কর্ড চাকতির ওপরে উঠবে না, একটু বাইরে থাকবে।", look: "বড় পাক দুই চাকতিকেই ছুঁয়েছে কি না। না ছুঁলে S উল্টে বসান।", result: "তিন জায়গায় ছোঁয়, কিছু একটির ওপর আরেকটি ওঠেনি।", warning: "পিন সুচের নিচে যাওয়ার আগে খুলে নিন।", mistakes: ["bulky"],
+    ...joinBase, id: "attach-notch", source: 5, title: "১ নম্বর খাঁজে S উল্টে বসিয়ে পিন দিন", start: "ডান পাশের ওপরের খাঁজ থেকে।",
+    action: ["একটি S উল্টে নিন, যেন নিচের পিঠ ওপরে আসে।", "দুই চাকতির মাঝের খাঁজে এর বড় পাক বসান। এটি দুই চাকতিকেই ছোঁবে।", "ছোট পাক বড় চাকতির গায়ে লাগান।", "তিনটি ছোঁয়ার জায়গায় পিন দিন।"],
+    needs: [{ cord: S, text: "১টি S-নকশা" }, { text: "৩টি পিন" }], cord: "মাঝের সোজা কর্ড চাকতির ওপরে উঠবে না, একটু বাইরে থাকবে।", look: "S ছবির মতো বসেছে কি না, আর বড় পাক দুই চাকতিকেই ছুঁয়েছে কি না।", result: "তিন জায়গায় ছোঁয়, কিছু একটির ওপর আরেকটি ওঠেনি।", warning: "পিন সুচের নিচে যাওয়ার আগে খুলে নিন।", mistakes: ["bulky"],
     diagrams: [near("তিনটি ছোঁয়ার জায়গা: ১, ২, ৩", notch, 4, lines.map((q, i) => num(q[0], q[1], i + 1, 1.2)).join("")), { k: "frame", product: "flourish", step: 5 }],
   },
   {
@@ -126,14 +141,14 @@ const join: Step[] = [
     look: "উল্টো পিঠে সেলাই এসেছে কি না।", result: "S তিন জায়গায় আটকানো, খাঁজটি ভরে গেছে। এতে চাকতির জোড়াও শক্ত হয়।", mistakes: ["miss", "weak"], diagrams: [near("ঘন সেলাই তিন জায়গায়", notch, 4, seams.bigMain + seams.bigEnd + seams.smallMain + [[lines[0], -1.7, 1.6], [lines[1], 2.1, 1.4], [lines[2], -1.8, 0.6]].map(([q, dx, dy], i) => num((q as Pt)[0] + (dx as number), (q as Pt)[1] + (dy as number), i + 1, 1.1)).join(""))],
   },
   {
-    ...joinBase, id: "attach-others", source: 5, title: "বাকি তিনটি খাঁজে S বসান", start: "প্রথম S-এর ঠিক উল্টো দিকের খাঁজ থেকে।",
-    action: ["২ নম্বর খাঁজে S উল্টে বসান, যেন প্রথমটির আয়নার মতো দেখায়।", "৩ নম্বর খাঁজে প্রথমটির মতো, ৪ নম্বরে আবার উল্টে বসান।", "প্রতিটিতে তিন জায়গায় সেলাই করুন।"],
+    ...joinBase, id: "attach-others", source: 5, title: "বাকি তিনটি খাঁজে S বসান", start: "২ নম্বর খাঁজ থেকে, ছবির নম্বর ধরে।",
+    action: ["২ ও ৪ নম্বর খাঁজে S সোজা বসান, উল্টাবেন না।", "৩ নম্বর খাঁজে S উল্টে বসান, ১ নম্বরের মতো।", "পাশাপাশি দুটি S আয়নার মতো দেখাবে।", "প্রতিটিতে তিন জায়গায় সেলাই করুন।"],
     needs: [{ cord: S, text: "৩টি S-নকশা" }], dims: [`পুরো চওড়া প্রায় ${cm(total.width)}`], direction: "প্রতিটি জায়গায় সামনে, পেছনে, আবার সামনে।", needle: "একবার S-এর কর্ডে, একবার চাকতির কর্ডে।", count: "৩টি S, মোট ৯ জায়গা", look: "ওপর-নিচ আর দুই পাশ আয়নার মতো মেলে কি না।", result: "চারটি S, চার খাঁজে, সমান দেখায়।", mistakes: ["oneside", "weak"],
-    diagrams: [whole("চার খাঁজে চারটি S", 7, scrolls.slice(0, 4).map((s, i) => num(s.a[0], -s.a[1], i + 1, 2)).join(""))],
+    diagrams: [whole("চার খাঁজে চারটি S", 7, scrolls.slice(0, 4).map((s, i) => num(s.a[0], -s.a[1], i + 1, 2.6) + text(s.a[0] + (s.a[0] > 0 ? 5 : -5), -s.a[1] + (s.a[1] > 0 ? -2 : 4.4), s.mirror ? "উল্টে" : "সোজা", 3.6, s.a[0] > 0 ? "start" : "end")).join(""))],
   },
   {
     ...joinBase, id: "attach-tips", source: 6, title: "দুই মাথায় শেষ দুটি S জোড়া দিন", start: "ছোট চাকতির একদম বাইরের মাথা থেকে।",
-    action: ["কাগজের লম্বা দাগ দেখে ছোট চাকতির শেষ মাথায় দাগ দিন।", "S-এর বড় পাক সেখানে ঠেকিয়ে ১.৪ সেমি, পাঁচবার সেলাই করুন।", "অন্য মাথায় একই ভাবে করুন, ছোট পাক উল্টো দিকে থাকবে।"],
+    action: ["কাগজের লম্বা দাগ দেখে ছোট চাকতির শেষ মাথায় দাগ দিন।", "একটি S সোজা রেখে, না উল্টে, বড় পাক সেখানে ঠেকান। ছোট পাক ছবির দিকে থাকবে।", "ছোঁয়ার জায়গায় ১.৪ সেমি, পাঁচবার সেলাই করুন।", "অন্য মাথায়ও S না উল্টে, আধা পাক ঘুরিয়ে বসান। ছোট পাক তখন উল্টো দিকে থাকবে।"],
     needs: [{ cord: S, text: "২টি S-নকশা" }], dims: ["সেলাই প্রায় ১.৪ সেমি, ৫ বার", `পুরো লম্বা প্রায় ${cm(total.length)}`], needle: "একবার S-এর কর্ডে, একবার চাকতির কর্ডে।", direction: "সামনে ও পেছনে, একই জায়গায়।", count: "২টি S", look: "বড় পাকের মাঝখান লম্বা দাগের ওপর আছে কি না।", result: "দুই মাথায় দুটি S, রানার শেষ থেকে শেষ সোজা।",
     warning: "এই দুটি S শুধু এক জায়গায় আটকানো, তাই সবচেয়ে দুর্বল। রানার কখনো S ধরে টানবেন বা তুলবেন না।", mistakes: ["weak", "miss"], diagrams: [near("শেষ মাথায় এক জায়গায় ৫ বার সেলাই", [20, -9, 26, 14], 9, seams.tip + num(touch.tip[0] - 2.4, 2.6, 1, 1.4) + pointer(`M${touch.tip[0] - 1.6} 1.9L${touch.tip[0] - 0.4} 0.7`)), whole("দুই মাথার S একে অন্যের উল্টো দিকে", 9)],
   },
@@ -171,7 +186,7 @@ export const flourish: Product = {
   components: [
     { id: "base", name: "Centre disc", nameBn: "মাঝের বড় চাকতি", disc: mainDisc, preview: { k: "coil", base: mainDisc, from: 1, to: 36 }, dims: ["ব্যাস ২৮.৮ সেমি", "৩৬ পাক"], cords: [{ cord: "ivory", meters: row(/^মাঝের/).ivory }], start: "ঠিক মাঝখান থেকে।", position: "প্রতিটি পাক আগের পাকের গায়ে, টেবিলের ওপর সমতল।", direction: "উপর থেকে দেখলে ঘড়ির কাঁটার দিকে বাইরে।", checkpoints: checks([9, 18, 27, 36]), mistakes: ["center", "bowl", "wave", "notround"], inspect: ["তিন দিকে ব্যাস ২৮.৮ সেমির কাছে", "টেবিলে সমতল", "কিনারায় ধাপ নেই"] },
     { id: "end", name: "End discs", nameBn: "পাশের ছোট চাকতি", count: "২টি", disc: endDisc, preview: { k: "coil", base: endDisc, from: 1, to: 22 }, dims: ["ব্যাস ১৭.৬ সেমি", "২২ পাক"], cords: [{ cord: "ivory", meters: row(/^দুই পাশের/).ivory }], cordNote: "দুটি চাকতি মিলে।", start: "ঠিক মাঝখান থেকে।", position: "প্রতিটি পাক আগের পাকের গায়ে।", direction: "ঘড়ির কাঁটার দিকে বাইরে।", checkpoints: checks([8, 15, 22]), mistakes: ["center", "bowl", "wave", "count"], inspect: ["দুটি একটির ওপর আরেকটি রাখলে মেলে", "প্রতিটিতে ঠিক ২২ পাক"] },
-    { id: "scroll", name: "S-scrolls", nameBn: "S-নকশা", count: "৬টি", preview: draw(scrollPart()), dims: ["বড় পাক ৪.৮, ছোট পাক ৩.২ সেমি", `প্রতিটিতে ${bn(CUT)} সেমি কর্ড`], cords: [{ cord: S, meters: row(/^ছয়টি/).sky }], cordNote: "ছয়টি মিলে, বাড়তি বাদে।", start: "কর্ডের দুই মাথা থেকে, দুই দিকেই মাঝখান থেকে বাইরে।", position: "দুই মাথায় পাক, মাঝে সোজা কর্ড।", direction: "দুই পাকই ঘড়ির কাঁটার দিকে, তাতে S হয়।", checkpoints: ["৬ পাক: ব্যাস ৪.৮ সেমি", "৪ পাক: ব্যাস ৩.২ সেমি", "দুই পাকের মাঝখান থেকে মাঝখান ৮ সেমি"], mistakes: ["center", "count", "miss"], inspect: ["ছয়টি একই মাপের", "টেবিলে সমতল", "মাঝের কর্ডে সেলাই নেই"] },
+    { id: "scroll", name: "S-scrolls", nameBn: "S-নকশা", count: "৬টি", preview: draw(scrollPart()), dims: ["বড় পাক ৪.৮, ছোট পাক ৩.২ সেমি", `প্রতিটি কাটা ${bn(CUT)} সেমি, পরে ছেঁটে প্রায় ${bnr(scrollCm)}`], cords: [{ cord: S, meters: row(/^ছয়টি/).sky }], cordNote: "ছয়টি মিলে, ছেঁটে ফেলা অংশসহ।", start: "কর্ডের দুই মাথা থেকে, দুই দিকেই মাঝখান থেকে বাইরে।", position: "দুই মাথায় পাক, মাঝে সোজা কর্ড।", direction: "দুই পাকই ঘড়ির কাঁটার দিকে, তাতে S হয়।", checkpoints: ["৬ পাক: ব্যাস ৪.৮ সেমি", "৪ পাক: ব্যাস ৩.২ সেমি", "দুই পাকের মাঝখান থেকে মাঝখান ৮ সেমি"], mistakes: ["center", "count", "miss"], inspect: ["ছয়টি একই মাপের", "টেবিলে সমতল", "মাঝের কর্ডে সেলাই নেই"] },
   ],
   assemblyNote: "প্রথমে তিন চাকতি এক লাইনে জোড়া। তারপর চার খাঁজে চারটি S, প্রতিটি তিন জায়গায়। সবশেষে দুই মাথায় দুটি S। কাগজের নকশা টেবিলে বিছিয়ে তার ওপর মিলিয়ে কাজ করবেন।",
   tools: [{ id: "paper", title: `বড় কাগজ, ${bn(Math.ceil(total.length) + 5)} × ৩৫ সেমি`, detail: "জোড়ার নকশা আঁকার জন্য। কয়েকটি কাগজ টেপ দিয়ে জোড়া দিলেও হবে" }],

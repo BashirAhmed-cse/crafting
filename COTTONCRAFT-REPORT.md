@@ -33,10 +33,10 @@ The computer must stay on while the phone uses the app. Progress, records and ph
 | Cloud Shoulder Bag | 63 |
 | Sky Crossbody | 64 |
 | Haven Oval Basket | 51 |
-| Flourish Table Runner | 61 |
-| Little Paw Mat | 67 |
+| Flourish Table Runner | 62 |
+| Little Paw Mat | 73 |
 | Ripple Vanity Tray | 61 |
-| Atelier Strap Tote | 66 |
+| Atelier Strap Tote | 68 |
 | Dawn Tissue Cover | 56 |
 | Orb Lidded Basket | 72 |
 | Harvest Carry Basket | 70 |
@@ -69,10 +69,10 @@ No product has been made from these guides, so all sizes are proposed and all co
 **The five added products**
 
 - **Haven:** whether the low wall can be held at an even lean.
-- **Flourish:** the discs and scrolls touch only at small points. Test two small discs first (it is a practice step). The 3.2 cm coil may be too small to turn on the machine.
-- **Little Paw:** the pads touch at seven small points, and the two outline rows hold them together. It needs a separate non-slip underlay on the floor.
+- **Flourish:** the discs and scrolls touch only at small points. Each scroll is cut at 75 cm and trimmed to length once its large coil is sewn. Two of the six scrolls (notches 1 and 3) are turned over. Test two small discs first (it is a practice step). The 3.2 cm coil may be too small to turn on the machine.
+- **Little Paw:** each piece has its own ivory rings (3 turns on the pad, 2 on each toe) inside the two outline rows. The ring width is read from the photo by eye. The pads touch at seven small points, and the two outline rows hold them together. It needs a separate non-slip underlay on the floor.
 - **Ripple:** the wave divider is a flat strip, machine sewn, then bent and sewn into the tray by hand. Whether it stands firmly is untested.
-- **Atelier:** the straps are made first and sewn on in three rounds, after wall rows 10, 40 and 72. This method and the load it can carry are untested. Try the small strap practice step first.
+- **Atelier:** the straps are made first and sewn on in three rounds, after wall rows 10, 40 and 72. The strap is held on the outside with blue hand stitches, then sewn from inside the bag with the strap underneath. This method and the load it can carry are untested. Try the small practice bag (ten wall rows) first. It only tests the first round, not the reach into a tall wall.
 
 **The four products added on 27 December 2026**
 

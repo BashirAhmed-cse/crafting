@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Mistakes } from "@/components/mistake";
 import { StepList, TenRowsNote } from "@/components/progress";
 import { Back, Dot, Figure, H2, List, Page, Rows, secondary, Tag } from "@/components/ui";
+import { labelsAll } from "@/content/new-ids";
 import { productById, products } from "@/content/products";
 import { bn, CORD_NAME, metres } from "@/lib/bn";
 import { wallsOf } from "@/lib/cards";
@@ -34,7 +35,7 @@ export default async function Part({ params }: PageProps<"/products/[id]/parts/[
       <H2>এক নজরে</H2>
       <Rows
         rows={[
-          ["মাপ", c.dims.join(", ")],
+          [labelsAll(p.id) ? "প্রস্তাবিত মাপ" : "মাপ", c.dims.join(", ")],
           ["কর্ড", <span key="c" className="space-y-1">{c.cords.map((x) => <span key={x.cord} className="flex items-center gap-2"><Dot c={x.cord} />{CORD_NAME[x.cord]}{x.meters !== null && `, আনুমানিক ${metres(x.meters)}`}</span>)}{c.cordNote && <span className="block text-[15px] text-soft">{c.cordNote}</span>}</span>],
           ["কোথা থেকে শুরু", c.start],
           ["কর্ড বসবে", c.position],
@@ -46,10 +47,12 @@ export default async function Part({ params }: PageProps<"/products/[id]/parts/[
       <H2>বানানোর ধাপ</H2>
       <StepList product={p.id} steps={steps.map(({ id: x, title }) => ({ id: x, title }))} />
       <H2>কোথায় থেমে মাপবেন</H2>
+      {labelsAll(p.id) && <div className="mb-3"><Tag s="proposed" /></div>}
       <List items={c.checkpoints} />
       <H2>যে ভুল হতে পারে</H2>
       <Mistakes ids={c.mistakes} />
       <H2>শেষে এই অংশ মিলিয়ে নিন</H2>
+      {labelsAll(p.id) && <div className="mb-3"><Tag s="proposed" /></div>}
       <List items={c.inspect} />
       <nav className="mt-12 grid border-t border-line pt-6" aria-label="পরের অংশ">
         <Link href={next ? `/products/${p.id}/parts/${next.id}` : `/products/${p.id}/assembly`} className={secondary}>{next ? `পরের অংশ: ${next.nameBn}` : "সব অংশ হলে: জোড়া দিন"}</Link>
