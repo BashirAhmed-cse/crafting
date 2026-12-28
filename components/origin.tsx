@@ -10,6 +10,17 @@ const CORDS: Cord[] = ["ivory", "mustard", "sky"];
 /** The photo an added product started from, and what we could and could not read from it. */
 export function Origin({ p }: { p: Product }) {
   const o = p.origin!;
+  if (p.exact)
+    return (
+      <>
+        <H2>মূল ছবি থেকে যা জানা গেছে</H2>
+        <div className="space-y-5">
+          <div><div className="mb-2"><Tag s="observed" /></div><List items={o.seen} /></div>
+          <div><p className="mb-2 font-medium">আমাদের কর্ডে যেখানে একটু আলাদা দেখাবে</p><List items={o.changed} /></div>
+          <div><p className="mb-2 font-medium">ছবিতে যা বোঝা যায় না</p><List items={o.unknown} /></div>
+        </div>
+      </>
+    );
   return (
     <>
       <H2>যে ছবি থেকে ভাবনা</H2>

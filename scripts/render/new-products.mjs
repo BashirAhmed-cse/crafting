@@ -25,7 +25,7 @@ const model = (draw) => { const m = new Model(); draw(m); return m; };
 for (const [id, p] of Object.entries(list)) {
   if (args[0] && args[0] !== id) continue;
   const want = (n) => !args[1] || args[1] === String(n);
-  if (want("hero")) {
+  if (p.hero && want("hero")) {
     const { W = 1100, H = 1000, draw, ...c } = p.hero;
     await render(model(draw), camera({ ...c, W: px(W), H: px(H) }), { file: path.join(out, `${id}.jpg`), spp: draft ? 4 : 16 });
   }

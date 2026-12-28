@@ -45,7 +45,7 @@ for (const p of products) {
   for (const v of h.views) for (const m of v.inner.matchAll(/href="([^"]+)"/g)) file(m[1]);
   if (isNew(p.id)) {
     file(p.origin.photo.src);
-    ok(p.palettes?.length >= 2, `${p.id}: colour sets`);
+    ok(p.palettes?.length >= (p.exact ? 1 : 2), `${p.id}: colour sets`);
     for (const s of p.steps) {
       ok(s.status !== "reference" && s.status !== "tested" && s.status !== "actual", `${p.id}/${s.id}: label ${s.status}`);
       ok(!["components", "assembly"].includes(s.stage) || s.start || !s.needle, `${p.id}/${s.id}: no starting point`);

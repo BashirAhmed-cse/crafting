@@ -24,7 +24,7 @@ export default async function Workspace({ params }: PageProps<"/products/[id]">)
       <div className="mt-2 grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
         <div>
           <div className="-mx-5 overflow-hidden bg-sand sm:mx-0 sm:rounded-3xl lg:sticky lg:top-8">
-            <Image src={p.hero.src} alt={`${p.name}: ${p.kind}`} width={p.hero.w} height={p.hero.h} preload fetchPriority="high" sizes="(min-width: 1024px) 480px, 100vw" className="h-auto w-full" />
+            <Image src={p.hero.src} alt={`${p.name}: ${p.kind}`} width={p.hero.w} height={p.hero.h} preload fetchPriority="high" unoptimized={p.exact} sizes="(min-width: 1024px) 480px, 100vw" className="h-auto w-full" />
           </div>
         </div>
         <div>

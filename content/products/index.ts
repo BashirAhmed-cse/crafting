@@ -6,6 +6,11 @@ import { dawn } from "./dawn";
 import { orb } from "./orb";
 import { harvest } from "./harvest";
 import { gather } from "./gather";
+import { bloom } from "./bloom";
+import { soleil } from "./soleil";
+import { swirl } from "./swirl";
+import { rosette } from "./rosette";
+import { whisker } from "./whisker";
 import { atelier } from "./atelier";
 import { flourish } from "./flourish";
 import { ripple } from "./ripple";
@@ -14,7 +19,7 @@ import { haven } from "./haven";
 import type { Product, StageId, Step } from "../types";
 
 /** The handbook eight, easy to hard, then the added products in the owner's order. */
-export const products: Product[] = [quartet, halo, honey, harbour, skyline, trio, cloud, sky, haven, flourish, paw, ripple, atelier, dawn, orb, harvest, gather];
+export const products: Product[] = [quartet, halo, honey, harbour, skyline, trio, cloud, sky, haven, flourish, paw, ripple, atelier, dawn, orb, harvest, gather, bloom, soleil, swirl, rosette, whisker];
 export const productById = (id: string) => products.find((p) => p.id === id);
 
 export const stages: { id: StageId; title: string; hint: string; en: string }[] = [
