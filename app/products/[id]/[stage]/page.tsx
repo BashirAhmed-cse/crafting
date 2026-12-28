@@ -29,11 +29,12 @@ function Final({ p }: { p: Product }) {
   return (
     <>
       <Zoom label={p.name} className="bg-sand">
-        <Image src={p.hero.src} alt={`${p.name}, তৈরি অবস্থায়`} width={p.hero.w} height={p.hero.h} preload fetchPriority="high" sizes="(min-width: 768px) 700px, 100vw" className="h-auto w-full" />
+        <Image src={p.hero.src} alt={`${p.name}, তৈরি অবস্থায়`} width={p.hero.w} height={p.hero.h} preload fetchPriority="high" unoptimized={p.exact} sizes="(min-width: 768px) 700px, 100vw" className="h-auto w-full" />
       </Zoom>
-      <p className="mt-2 text-[14px] text-soft">৩D নকশার ছবি, বানানো পণ্যের ফটো নয়। ছবিতে চাপ দিলে বড় হবে।</p>
+      <p className="mt-2 text-[14px] text-soft">{p.exact ? "আপনার দেওয়া মূল ছবি, হুবহু। এই পণ্যটিই বানানো হবে। ছবিতে চাপ দিলে বড় হবে।" : "৩D নকশার ছবি, বানানো পণ্যের ফটো নয়। ছবিতে চাপ দিলে বড় হবে।"}</p>
       <div className="mt-5 space-y-3 text-lg">{p.explain.map((x) => <p key={x}>{x}</p>)}</div>
       <H2>সব দিক থেকে</H2>
+      {p.exact && <p className="mb-4 text-[15px] text-soft">মূল ছবিতে শুধু এক দিক দেখা যায়। নিচের ছবিগুলো মাপ বোঝার জন্য আঁকা। আসল চেহারা ওপরের মূল ছবিতে।</p>}
       <div className="grid gap-6 sm:grid-cols-2">{h.views.map((v, i) => <Figure key={v.caption} d={{ k: "view", product: p.id, index: i }} compact lazy />)}</div>
       {p.id === "quartet" && <p className="mt-3 text-[15px] text-soft">গোল ও সমতল বলে সামনে, পেছনে ও পাশে একই দেখায়।</p>}
       {p.origin && <Origin p={p} />}
@@ -42,7 +43,7 @@ function Final({ p }: { p: Product }) {
       <H2>রঙের ভাগ</H2>
       <div className="flex h-10 overflow-hidden rounded-xl border border-ink/40" aria-hidden>{CORDS.filter((c) => t[c] > 0).map((c) => <span key={c} style={{ width: `${(t[c] / t.total) * 100}%` }} className={{ ivory: "bg-[#f0e8d6]", mustard: "bg-mustard", sky: "bg-sky" }[c]} />)}</div>
       <ul className="mt-3 space-y-1.5">{CORDS.filter((c) => t[c] > 0).map((c) => <li key={c} className="flex items-center gap-2.5"><Dot c={c} />{CORD_FULL[c]}: কর্ডের প্রায় {bn(Math.round((t[c] / t.total) * 100))}%</li>)}</ul>
-      {p.palettes && <Palettes list={p.palettes} />}
+      {p.palettes && p.palettes.length > 1 && <Palettes list={p.palettes} />}
       <H2>কী কী আছে</H2>
       <List items={p.features} />
       <H2>তৈরি মাপ</H2>
@@ -125,8 +126,8 @@ function CordPlan({ p }: { p: Product }) {
       <H2>অংশ ধরে কর্ড (মিটার)</H2>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[20rem]">
-          <thead><tr className="border-b border-ink/40 text-[15px]"><th className="py-2 text-left font-medium">অংশ</th>{CORDS.map((c) => <th key={c} className="py-2 text-right font-medium">{CORD_NAME[c]}</th>)}<th className="py-2 text-right font-medium">মোট</th></tr></thead>
-          <tbody>{cordRows(p).map((r) => <tr key={r.part} className={`border-b border-line ${r.part.startsWith("মোট") ? "font-semibold" : ""}`}><td className="py-2 pr-2 leading-snug">{r.part.replace(", ESTIMATED", " (আনুমানিক)")}</td>{CORDS.map((c) => <td key={c} className="py-2 text-right">{bnr(r[c])}</td>)}<td className="py-2 text-right">{bnr(r.total)}</td></tr>)}</tbody>
+          <thead><tr className="border-b border-ink/40 text-[15px]"><th className="py-2 text-left font-medium">অংশ</th>{CORDS.map((c) => <th key={c} className="py-2 text-right font-medium">{CORD_NAME[c]}</th>)}<th className="py-2 text-right font-medium">মোট</th>{p.exact && <th className="py-2 text-right font-medium">ওজন (গ্রাম)</th>}</tr></thead>
+          <tbody>{cordRows(p).map((r) => <tr key={r.part} className={`border-b border-line ${r.part.startsWith("মোট") ? "font-semibold" : ""}`}><td className="py-2 pr-2 leading-snug">{r.part.replace(", ESTIMATED", " (আনুমানিক)")}</td>{CORDS.map((c) => <td key={c} className="py-2 text-right">{bnr(r[c])}</td>)}<td className="py-2 text-right">{bnr(r.total)}</td>{p.exact && <td className="py-2 pl-2 text-right">{bn(Math.round(r.total * 7))}–{bn(Math.round(r.total * 8))}</td>}</tr>)}</tbody>
         </table>
       </div>
       <p className="mt-3 text-[15px] text-soft">কর্ডের মোট ওজন আনুমানিক {p.weight}। {discs && p.origin ? "প্রতিটি অংশের কর্ড আলাদা।" : <>একই রঙের তলা ও দেয়াল একটানা চলে, তাই এগুলোর জন্য আলাদা করে কাটবেন না। হ্যান্ডেল, স্ট্র্যাপ ও ফ্ল্যাপের কর্ড আলাদা।</>}</p>
@@ -228,6 +229,13 @@ export default async function Stage({ params }: PageProps<"/products/[id]/[stage
             <p className="mb-5">পণ্যটি সামনে রেখে এক এক করে দেখুন। ঠিক থাকলে টিক দিন।</p>
             <div className="mb-5 flex flex-wrap gap-2"><Tag s="proposed" /><Tag s="estimated" /></div>
             <p className="mb-5 text-[15px] text-soft">এখানের সব মাপ প্রস্তাবিত। পণ্যটি এখনো বানিয়ে মাপা হয়নি, তাই একটু কমবেশি হতে পারে।</p>
+            {p.exact && (
+              <dl className="mb-6 divide-y divide-line rounded-2xl border border-line bg-paper px-5">
+                {([["proposed", "আকার ও নকশার মাপ", "মূল ছবি দেখে আমাদের ঠিক করা। ছবিতে মাপ লেখা নেই।"], ["estimated", "কর্ড, ওজন, সুতা ও সময়", "হিসাব করে বের করা, মেপে নয়।"], ["prototype", "সেলাই ও জোড়ার পদ্ধতি", "এখনো বানিয়ে দেখা হয়নি। আগে নমুনা বানান।"], ["tested", "বানিয়ে পরীক্ষা করা ফল", "এখনো একটিও নেই। প্রথমটি বানিয়ে রেকর্ডে লিখলে এখানে মেলাতে পারবেন।"]] as const).map(([k, title, text]) => (
+                  <div key={k} className="py-3"><dt className="flex flex-wrap items-center gap-2 font-medium">{title}<Tag s={k} /></dt><dd className="mt-1 text-[15px] leading-snug text-soft">{text}</dd></div>
+                ))}
+              </dl>
+            )}
             <Checklist product={p.id} items={qualityOf(p)} />
             <Finish shape={shapeOf(p)} />
           </>

@@ -1,6 +1,6 @@
 export type Cord = "ivory" | "mustard" | "sky";
 /** Products added after the handbook, from the owner's reference photos. */
-export type NewId = "haven" | "flourish" | "paw" | "ripple" | "atelier" | "dawn" | "orb" | "harvest" | "gather";
+export type NewId = "haven" | "flourish" | "paw" | "ripple" | "atelier" | "dawn" | "orb" | "harvest" | "gather" | "bloom" | "soleil" | "swirl" | "rosette" | "whisker";
 export type ProductId = "quartet" | "halo" | "honey" | "harbour" | "skyline" | "trio" | "cloud" | "sky" | NewId;
 
 /** The labels used everywhere to say how sure a figure is. */
@@ -163,6 +163,8 @@ export interface Product {
   cordM: number;
   threadM: number;
   hero: { src: string; w: number; h: number };
+  /** The owner's own photo is the main picture, unchanged, and the guide makes exactly that product. */
+  exact?: true;
   feasible: string;
   explain: string[];
   features: string[];

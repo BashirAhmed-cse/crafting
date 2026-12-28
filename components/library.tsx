@@ -1,14 +1,17 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { bn, metres } from "@/lib/bn";
 import { progressOf, useReady, useStudio, type Shape } from "@/lib/store";
 import { Stitch } from "./stitch";
 
 export interface CardData {
   id: string; name: string; kind: string; short: string; size: string; difficulty: string; cordM: number; hours: string;
-  palettes?: string[][]; hero: { src: string; w: number; h: number }; tags: string[]; shape: Shape;
+  /** Day it joined the catalogue, and its place in it. */
+  added: string; place: number;
+  /** The picture is the owner's own photo. Tall ones are framed on the card only. */
+  photo?: boolean; palettes?: string[][]; hero: { src: string; w: number; h: number }; tags: string[]; shape: Shape;
 }
 export function ProductCard({ p, eager, first }: { p: CardData; eager?: boolean; first?: boolean }) {
   const s = useStudio();
@@ -17,7 +20,7 @@ export function ProductCard({ p, eager, first }: { p: CardData; eager?: boolean;
   return (
     <article className="flex flex-col overflow-hidden rounded-3xl border border-line bg-paper">
       <Link href={`/products/${p.id}`} className="block" aria-label={`${p.name}, ${p.kind}`}>
-        <Image src={p.hero.src} alt="" width={p.hero.w} height={p.hero.h} sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 92vw" loading={eager ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} className="h-auto w-full bg-sand" />
+        <Image src={p.hero.src} alt="" width={p.hero.w} height={p.hero.h} sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 92vw" loading={eager ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} className={`${p.photo && p.hero.h > p.hero.w * 1.34 ? "aspect-[4/5] object-cover" : "h-auto"} w-full bg-sand`} />
       </Link>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-[15px] text-soft">{p.kind}</p>
@@ -48,11 +51,40 @@ export function ProductCard({ p, eager, first }: { p: CardData; eager?: boolean;
 }
 const FILTERS = [["all", "সব"], ["bags", "ব্যাগ"], ["decor", "ঘর সাজানো"], ["dining", "খাবার টেবিল"], ["storage", "জিনিস রাখা"], ["beginner", "সহজ"], ["intermediate", "মাঝারি"], ["advanced", "কঠিন"]] as const;
 
+/** Her choice of order, kept apart from her progress and records. */
+type Order = "new" | "old";
+const ORDER_KEY = "cottoncraft:sort";
+const ORDERS: [Order, string][] = [["new", "নতুন আগে"], ["old", "পুরোনো আগে"]];
+const orderSubs = new Set<() => void>();
+let picked: Order | null = null;
+const readOrder = (): Order => {
+  if (picked) return picked;
+  try {
+    picked = localStorage.getItem(ORDER_KEY) === "old" ? "old" : "new";
+  } catch {
+    picked = "new";
+  }
+  return picked;
+};
+const setOrder = (o: Order) => {
+  picked = o;
+  try {
+    localStorage.setItem(ORDER_KEY, o);
+  } catch {
+    // Private window: the choice lasts until the page is closed.
+  }
+  orderSubs.forEach((f) => f());
+};
+const subscribeOrder = (f: () => void) => { orderSubs.add(f); return () => { orderSubs.delete(f); }; };
+/** By the day a product was added. Products of the same day keep their place in the catalogue. */
+const byAge = (a: CardData, b: CardData) => a.added.localeCompare(b.added) || a.place - b.place;
+
 export function Library({ items }: { items: CardData[] }) {
   const [f, setF] = useState<string>("all");
   const [q, setQ] = useState("");
   const t = q.trim().toLowerCase();
-  const list = items.filter((p) => (f === "all" || p.tags.includes(f)) && (!t || `${p.name} ${p.kind} ${p.short}`.toLowerCase().includes(t)));
+  const order = useSyncExternalStore(subscribeOrder, readOrder, () => "new" as const);
+  const list = items.filter((p) => (f === "all" || p.tags.includes(f)) && (!t || `${p.name} ${p.kind} ${p.short}`.toLowerCase().includes(t))).sort((a, b) => (order === "new" ? byAge(b, a) : byAge(a, b)));
   return (
     <>
       <label className="block">
@@ -66,7 +98,16 @@ export function Library({ items }: { items: CardData[] }) {
           </button>
         ))}
       </div>
-      <p className="mb-4 text-[15px] text-soft" aria-live="polite">{bn(list.length)}টি পণ্য</p>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[15px] text-soft" aria-live="polite">{bn(list.length)}টি পণ্য</p>
+        <div className="flex rounded-full border border-line bg-paper p-1" role="group" aria-label="পণ্যের ক্রম">
+          {ORDERS.map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={order === id} onClick={() => setOrder(id)} className={`min-h-11 rounded-full px-4 text-[15px] ${order === id ? "bg-ink text-paper" : ""}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
       {list.length ? (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{list.map((p, i) => <ProductCard key={p.id} p={p} eager={i < 2} first={i === 0} />)}</div>
       ) : (

@@ -108,6 +108,14 @@ No product has been made from these guides, so all sizes are proposed and all co
 - Speed changes: one heading font weight instead of three, diagram pictures on the final and size pages load as they scroll into view, the next step is fetched ahead, and the phone keeps pictures for a day.
 - A picture replaced under the same file name can stay old on a phone for up to a day or one more visit.
 
+## Five products from the owner's photos (2026-12-28)
+
+- Added Bloom Petal Baskets, Soleil Loop Placemat, Swirl Button Bowl, Rosette Petal Tray and Whisker Coaster Set. The app has 22 products.
+- The owner's photos are in `public/originals/`, byte for byte as supplied. The product and final pages show them whole. Three tall ones are framed shorter on the catalog card only.
+- Drawings beside the photo explain sizes and steps. None of the five has been made yet. All sizes, cord amounts and times are estimates.
+- The catalog sorts by the day a product was added (`lib/added.ts`), newest first by default. The choice is kept under `cottoncraft:sort`, apart from progress and records.
+- Checked: 1,804 pages and 298 pictures load. All 1,383 guide pages of the first 17 products are identical to before. All 379 pages of the five new guides fit a 360 px screen.
+
 ## Files
 
 **Changed:** `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `next.config.ts`
@@ -119,7 +127,7 @@ No product has been made from these guides, so all sizes are proposed and all co
 - `content/`: product guides in `products/`, shared steps, mistakes, knowledge topics, and handbook data in `generated/`
 - `lib/`: saving, photos, geometry, Bengali numbers and card data
 - `public/handbook/`: the handbook's pictures; `public/icon.svg`
-- `content/new/`: measurements and drawings of the nine added products; `public/new/`: their pictures
+- `content/new/`: measurements and drawings of the added products; `public/new/`: their pictures
 - `scripts/render/`: draws the 3D pictures. Run `node scripts/render/new-products.mjs <product>`
 - `scripts/import-handbook.mjs` and `scripts/check-content.mjs`
 
