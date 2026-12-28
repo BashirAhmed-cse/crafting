@@ -10,14 +10,14 @@ export interface CardData {
   id: string; name: string; kind: string; short: string; size: string; difficulty: string; cordM: number; hours: string;
   palettes?: string[][]; hero: { src: string; w: number; h: number }; tags: string[]; shape: Shape;
 }
-export function ProductCard({ p, eager }: { p: CardData; eager?: boolean }) {
+export function ProductCard({ p, eager, first }: { p: CardData; eager?: boolean; first?: boolean }) {
   const s = useStudio();
   const ready = useReady();
   const g = progressOf(s, p.shape);
   return (
     <article className="flex flex-col overflow-hidden rounded-3xl border border-line bg-paper">
       <Link href={`/products/${p.id}`} className="block" aria-label={`${p.name}, ${p.kind}`}>
-        <Image src={p.hero.src} alt="" width={p.hero.w} height={p.hero.h} sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 92vw" loading={eager ? "eager" : "lazy"} className="h-auto w-full bg-sand" />
+        <Image src={p.hero.src} alt="" width={p.hero.w} height={p.hero.h} sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 92vw" loading={eager ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} className="h-auto w-full bg-sand" />
       </Link>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-[15px] text-soft">{p.kind}</p>
@@ -68,7 +68,7 @@ export function Library({ items }: { items: CardData[] }) {
       </div>
       <p className="mb-4 text-[15px] text-soft" aria-live="polite">{bn(list.length)}টি পণ্য</p>
       {list.length ? (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{list.map((p, i) => <ProductCard key={p.id} p={p} eager={i < 2} />)}</div>
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{list.map((p, i) => <ProductCard key={p.id} p={p} eager={i < 2} first={i === 0} />)}</div>
       ) : (
         <p className="rounded-2xl border border-line bg-paper p-6">
           এই নামে কিছু নেই।{" "}

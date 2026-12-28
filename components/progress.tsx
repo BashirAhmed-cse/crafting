@@ -22,12 +22,13 @@ export function ProgressBar({ shape }: { shape: Shape }) {
 }
 export function StartButton({ shape }: { shape: Shape }) {
   const s = useStudio();
+  const ready = useReady();
   const p = progressOf(s, shape);
   useEffect(() => visit(shape.id), [shape.id]);
   const finished = p.n === p.total;
   return (
     <div>
-      <Link href={p.next} className={`${primary} w-full text-lg`}>
+      <Link href={p.next} prefetch={ready || "auto"} className={`${primary} w-full text-lg`}>
         {finished ? "শেষ হয়েছে, আবার দেখুন" : p.started ? "যেখানে ছিলেন, সেখান থেকে চালান" : "বানানো শুরু করুন"}
       </Link>
       {p.started && p.open && !finished && <p className="mt-2 text-center text-[15px] text-soft">পরের ধাপ: {p.open.title}</p>}
@@ -73,12 +74,13 @@ export const Check = ({ s = 20 }: { s?: number }) => (
 /** Tick marks beside the steps of one stage. */
 export function StepList({ product, steps }: { product: string; steps: { id: string; title: string }[] }) {
   const s = useStudio();
+  const ready = useReady();
   const done = new Set(s.done[product]);
   const next = steps.find((x) => !done.has(x.id)) ?? steps[0];
   if (!next) return null;
   return (
     <div>
-      <Link href={`/products/${product}/steps/${next.id}`} className={`${primary} mb-5 w-full`}>
+      <Link href={`/products/${product}/steps/${next.id}`} prefetch={ready || "auto"} className={`${primary} mb-5 w-full`}>
         {steps.every((x) => done.has(x.id)) ? "ধাপগুলো আবার দেখুন" : steps.some((x) => done.has(x.id)) ? "পরের ধাপ থেকে চালান" : "ধাপে ধাপে শুরু করুন"}
       </Link>
       <ol className="divide-y divide-line rounded-2xl border border-line bg-paper">

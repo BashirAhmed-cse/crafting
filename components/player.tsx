@@ -69,7 +69,7 @@ export function PlayerBar({ product, step, prev, next }: { product: string; step
           <Check s={22} />
           {done ? "হয়েছে, পরে যান" : "হয়েছে, পরের ধাপ"}
         </button>
-        <Link href={next} className="flex h-15 flex-col items-center justify-center rounded-xl border border-line text-[13px] leading-tight">{arrow("M8 4l6 6-6 6")}পরের</Link>
+        <Link href={next} prefetch className="flex h-15 flex-col items-center justify-center rounded-xl border border-line text-[13px] leading-tight">{arrow("M8 4l6 6-6 6")}পরের</Link>
       </div>
     </div>
   );

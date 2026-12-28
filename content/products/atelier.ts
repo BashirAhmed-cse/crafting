@@ -25,8 +25,8 @@ const layers = (): Diagram => {
   for (let i = 0; i < 6; i++) s += c((i - 2.5) * 0.4, 0.4, "mustard");
   s += `<circle cx="0" cy="-0.28" r="0.1" fill="${HEX.sky}" stroke="#12303f" stroke-width="0.04"/>`;
   s += [-0.8, 0.8].map((x) => `<path d="M${x} -1.5V0.75" stroke="#12303f" stroke-width="0.09"/><path d="M${x - 0.09} 0.72L${x} 0.95L${x + 0.09} 0.72Z" fill="#12303f"/>`).join("");
-  s += text(0, -0.62, "দেয়ালের ভেতরের পিঠ", 0.3) + text(0, 1.4, "স্ট্র্যাপ, নিচে", 0.3);
-  return d("কাটা দৃশ্য: নীল ফোঁড়ের দুই পাশে দুটি সেলাই", [-3, -1.8, 6, 3.4], s, [{ t: "০.৮ সেমি", v: [-0.2, 0.6, 3.1], from: 1.2 }]);
+  s += text(0, -1.66, "দেয়ালের ভেতরের পিঠ", 0.3) + text(0, 1.4, "স্ট্র্যাপ, নিচে", 0.3);
+  return d("কাটা দৃশ্য: নীল ফোঁড়ের দুই পাশে দুটি সেলাই", [-3, -2.1, 6, 3.7], s, [{ t: "০.৮ সেমি", v: [-0.2, 0.6, 3.1], from: 1.2 }]);
 };
 /** Small practice bag: ten rows of wall on an oval of eight turns. */
 const tubBase = { ...base, straight: 4, turns: 8, segs: [{ cord: "ivory" as const, from: 1, to: 8 }] };

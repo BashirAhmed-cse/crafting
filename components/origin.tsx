@@ -37,7 +37,7 @@ export function Palettes({ list }: { list: Palette[] }) {
       <ul className="grid gap-4 sm:grid-cols-3">
         {list.map((x, i) => (
           <li key={x.name} className="overflow-hidden rounded-2xl border border-line bg-paper">
-            <Zoom label={x.name} className="bg-sky-wash"><DrawingSvg d={x.draw} title={x.name} /></Zoom>
+            <Zoom label={x.name} className="bg-sky-wash"><DrawingSvg d={x.draw} title={x.name} lazy /></Zoom>
             <div className="p-4">
               <p className="font-medium leading-snug">{bn(i + 1)}. {x.name}</p>
               <p className="mt-1 text-[15px] leading-snug text-soft">{x.note}</p>
