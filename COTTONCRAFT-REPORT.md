@@ -101,14 +101,21 @@ No product has been made from these guides, so all sizes are proposed and all co
 - The content of the first eight products was compared before and after the additions and is identical. Saved progress, records and measurements from before the additions are kept.
 - Testing used Chrome on this computer at phone sizes. It has not been opened on a real phone yet.
 
+## Labels and loading speed (2026-12-28)
+
+- All 17 guides now mark sizes as proposed and cord amounts as estimated on the parts, part, step and quality pages. No size, amount or instruction changed.
+- For everyday use run `npm run build` once, then `npm start`. `npm run dev` is for changing the code and is much slower: about 7 s to finish loading the catalog against 3 s, on a simulated slow phone.
+- Speed changes: one heading font weight instead of three, diagram pictures on the final and size pages load as they scroll into view, the next step is fetched ahead, and the phone keeps pictures for a day.
+- A picture replaced under the same file name can stay old on a phone for up to a day or one more visit.
+
 ## Files
 
-**Changed:** `app/layout.tsx`, `app/page.tsx`, `app/globals.css`
+**Changed:** `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `next.config.ts`
 
 **Added**
 
 - `app/`: pages for `products`, `workshop`, `tools`, `knowledge` and `records`, plus `manifest.ts`, `not-found.tsx` and `icon.svg`
-- `components/`: `nav`, `ui`, `library`, `progress`, `player`, `checks`, `mistake`, `records`, `tools`, `zoom`, `stitch`, and the drawings in `diagram/`
+- `components/`: `nav`, `ui`, `library`, `progress`, `player`, `checks`, `mistake`, `records`, `tools`, `zoom`, `stitch`, `lazy-pictures`, and the drawings in `diagram/`
 - `content/`: product guides in `products/`, shared steps, mistakes, knowledge topics, and handbook data in `generated/`
 - `lib/`: saving, photos, geometry, Bengali numbers and card data
 - `public/handbook/`: the handbook's pictures; `public/icon.svg`

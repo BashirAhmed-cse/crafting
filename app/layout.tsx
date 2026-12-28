@@ -5,7 +5,7 @@ import { DiagramDefs } from "@/components/diagram";
 import { Nav } from "@/components/nav";
 import "./globals.css";
 
-const anek = Anek_Bangla({ variable: "--font-anek", subsets: ["bengali", "latin"], weight: ["500", "600", "700"] });
+const anek = Anek_Bangla({ variable: "--font-anek", subsets: ["bengali", "latin"], weight: ["600"] });
 const hind = Hind_Siliguri({ variable: "--font-hind", subsets: ["bengali", "latin"], weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {

@@ -10,7 +10,6 @@ import { Origin, Palettes } from "@/components/origin";
 import { Back, btn, Card, Dot, Figure, H2, List, More, Page, Rows, secondary, Tag } from "@/components/ui";
 import { Zoom } from "@/components/zoom";
 import { handbook } from "@/content/handbook";
-import { labelsAll, showsLabels } from "@/content/new-ids";
 import { productById, products, stageIndex, stages, stepsOf } from "@/content/products";
 import type { Cord, Product, StageId } from "@/content/types";
 import { bn, bnr, cm, CORD_FULL, CORD_NAME, metres } from "@/lib/bn";
@@ -30,12 +29,12 @@ function Final({ p }: { p: Product }) {
   return (
     <>
       <Zoom label={p.name} className="bg-sand">
-        <Image src={p.hero.src} alt={`${p.name}, তৈরি অবস্থায়`} width={p.hero.w} height={p.hero.h} preload sizes="(min-width: 768px) 700px, 100vw" className="h-auto w-full" />
+        <Image src={p.hero.src} alt={`${p.name}, তৈরি অবস্থায়`} width={p.hero.w} height={p.hero.h} preload fetchPriority="high" sizes="(min-width: 768px) 700px, 100vw" className="h-auto w-full" />
       </Zoom>
       <p className="mt-2 text-[14px] text-soft">৩D নকশার ছবি, বানানো পণ্যের ফটো নয়। ছবিতে চাপ দিলে বড় হবে।</p>
       <div className="mt-5 space-y-3 text-lg">{p.explain.map((x) => <p key={x}>{x}</p>)}</div>
       <H2>সব দিক থেকে</H2>
-      <div className="grid gap-6 sm:grid-cols-2">{h.views.map((v, i) => <Figure key={v.caption} d={{ k: "view", product: p.id, index: i }} compact />)}</div>
+      <div className="grid gap-6 sm:grid-cols-2">{h.views.map((v, i) => <Figure key={v.caption} d={{ k: "view", product: p.id, index: i }} compact lazy />)}</div>
       {p.id === "quartet" && <p className="mt-3 text-[15px] text-soft">গোল ও সমতল বলে সামনে, পেছনে ও পাশে একই দেখায়।</p>}
       {p.origin && <Origin p={p} />}
       <H2>কাছ থেকে</H2>
@@ -60,9 +59,9 @@ function Size({ p }: { p: Product }) {
       <p>সব মাপ সেন্টিমিটারে। এগুলো নকশার মাপ, এখনো বানিয়ে মাপা হয়নি।</p>
       <div className="mt-3"><Tag s="proposed" /></div>
       <H2>পুরো পণ্যের নকশা</H2>
-      <div className="grid gap-6 sm:grid-cols-2">{h.views.slice(0, p.id === "quartet" ? 2 : 4).map((v) => <figure key={v.caption}><Zoom label={v.caption} className="bg-sky-wash"><DrawingSvg d={v} title={v.caption} /></Zoom><figcaption className="mt-2 text-[15px] font-medium">{v.caption}</figcaption></figure>)}</div>
+      <div className="grid gap-6 sm:grid-cols-2">{h.views.slice(0, p.id === "quartet" ? 2 : 4).map((v, i) => <figure key={v.caption}><Zoom label={v.caption} className="bg-sky-wash"><DrawingSvg d={v} title={v.caption} lazy={i > 0} /></Zoom><figcaption className="mt-2 text-[15px] font-medium">{v.caption}</figcaption></figure>)}</div>
       <H2>প্রতিটি অংশের নকশা</H2>
-      <div className="grid gap-6 sm:grid-cols-2">{h.parts.map((v, i) => <figure key={v.caption}><Zoom label={v.caption} className="bg-sky-wash"><DrawingSvg d={v} title={captionOf({ k: "part", product: p.id, index: i })} /></Zoom><figcaption className="mt-2 text-[15px] font-medium">{v.caption}</figcaption></figure>)}</div>
+      <div className="grid gap-6 sm:grid-cols-2">{h.parts.map((v, i) => <figure key={v.caption}><Zoom label={v.caption} className="bg-sky-wash"><DrawingSvg d={v} title={captionOf({ k: "part", product: p.id, index: i })} lazy /></Zoom><figcaption className="mt-2 text-[15px] font-medium">{v.caption}</figcaption></figure>)}</div>
       <H2>মাপের তালিকা</H2>
       <table className="w-full"><tbody className="divide-y divide-line border-y border-line">{p.measures.map((m) => <tr key={m.id}><th scope="row" className="py-3 pr-3 text-left font-normal">{m.label}</th><td className="py-3 text-right font-head text-lg font-semibold">{m.value}</td></tr>)}</tbody></table>
       <H2>প্রতিটি মাপ বুঝে নিন</H2>
@@ -199,17 +198,17 @@ export default async function Stage({ params }: PageProps<"/products/[id]/[stage
         {s.id === "components" && (
           <>
             <p className="mb-5">{p.components.length === 1 ? "একটি অংশ" : `${bn(p.components.length)}টি অংশ`}, এই ক্রমে বানাবেন। একটি অংশ শেষ করে পরেরটি ধরুন।</p>
-            {showsLabels(p.id) && <div className="mb-5 flex flex-wrap gap-2"><Tag s="proposed" /><Tag s="estimated" /></div>}
+            <div className="mb-5 flex flex-wrap gap-2"><Tag s="proposed" /><Tag s="estimated" /></div>
             <TenRowsNote product={p.id} turns={p.base?.turns} walls={wallsOf(p)} />
             <ol className="mt-5 space-y-4">
               {p.components.map((c, n) => (
                 <li key={c.id}>
                   <Link href={`/products/${p.id}/parts/${c.id}`} className="grid grid-cols-[6.5rem_1fr] items-center gap-4 rounded-2xl border border-line bg-paper p-3 pr-5 hover:bg-ground sm:grid-cols-[9rem_1fr]">
-                    <span className="grid h-24 place-items-center overflow-hidden rounded-xl bg-sky-wash p-1 sm:h-28 [&_svg]:max-h-full"><Diagram d={c.preview} /></span>
+                    <span className="grid h-24 place-items-center overflow-hidden rounded-xl bg-sky-wash p-1 sm:h-28 [&_svg]:max-h-full"><Diagram d={c.preview} lazy={n > 2} /></span>
                     <span>
                       <span className="block text-[15px] text-soft">অংশ {bn(n + 1)}</span>
                       <span className="block font-head text-xl font-semibold leading-tight">{c.nameBn}{c.count ? `, ${c.count}` : ""}</span>
-                      <span className="mt-1 block text-[15px] leading-snug">{labelsAll(p.id) && "প্রস্তাবিত: "}{c.dims.slice(0, 2).join(", ")}</span>
+                      <span className="mt-1 block text-[15px] leading-snug">প্রস্তাবিত: {c.dims.slice(0, 2).join(", ")}</span>
                       <span className="mt-1.5 flex gap-1.5">{c.cords.map((x) => <Dot key={x.cord} c={x.cord} />)}</span>
                     </span>
                   </Link>
@@ -227,8 +226,8 @@ export default async function Stage({ params }: PageProps<"/products/[id]/[stage
         {s.id === "quality" && (
           <>
             <p className="mb-5">পণ্যটি সামনে রেখে এক এক করে দেখুন। ঠিক থাকলে টিক দিন।</p>
-            {showsLabels(p.id) && <div className={labelsAll(p.id) ? "mb-5 flex flex-wrap gap-2" : "mb-5"}><Tag s="proposed" />{labelsAll(p.id) && <Tag s="estimated" />}</div>}
-            {labelsAll(p.id) && <p className="mb-5 text-[15px] text-soft">এখানের সব মাপ প্রস্তাবিত। পণ্যটি এখনো বানিয়ে মাপা হয়নি, তাই একটু কমবেশি হতে পারে।</p>}
+            <div className="mb-5 flex flex-wrap gap-2"><Tag s="proposed" /><Tag s="estimated" /></div>
+            <p className="mb-5 text-[15px] text-soft">এখানের সব মাপ প্রস্তাবিত। পণ্যটি এখনো বানিয়ে মাপা হয়নি, তাই একটু কমবেশি হতে পারে।</p>
             <Checklist product={p.id} items={qualityOf(p)} />
             <Finish shape={shapeOf(p)} />
           </>

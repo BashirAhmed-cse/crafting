@@ -42,12 +42,12 @@ export const primary = `${btn} bg-ink text-paper hover:bg-[#2b4757]`;
 export const secondary = `${btn} border border-ink/30 bg-paper text-ink hover:bg-sand`;
 
 /** A drawing with its caption, its truth label and a full-screen view. */
-export function Figure({ d, compact }: { d: D; compact?: boolean }) {
+export function Figure({ d, compact, lazy }: { d: D; compact?: boolean; lazy?: boolean }) {
   const kind = kindOf(d);
   return (
     <figure>
       <Zoom label={captionOf(d)} className={kind === "drawing" || d.k === "part" || d.k === "view" ? "bg-sky-wash" : "bg-sand"}>
-        <Diagram d={d} />
+        <Diagram d={d} lazy={lazy} />
       </Zoom>
       <figcaption className={`mt-2 leading-snug ${compact ? "text-[14px]" : "text-[15px]"}`}>
         <span className="font-medium">{captionOf(d)}</span>

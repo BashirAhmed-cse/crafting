@@ -4,6 +4,7 @@ import { handbook, symbols, type Drawing } from "@/content/handbook";
 import { isNew } from "@/content/new-ids";
 import { bn, bnr, cm, CORD_NAME } from "@/lib/bn";
 import { aroundAt, baseSize, heightAt, roundDiameter } from "@/lib/geometry";
+import { LazyPictures } from "../lazy-pictures";
 import { Ar, C, coilPath, Dash, Dim, hex, INK, Line, T, Z } from "./kit";
 import { scenes } from "./scenes";
 
@@ -43,9 +44,11 @@ const roomy = (viewBox: string) => {
   const top = m * 1.6; // sideways labels run past the top
   return [x - m, y - top, w + 2 * m, h + m + top].map((v) => v.toFixed(2)).join(" ");
 };
-export const DrawingSvg = ({ d, title }: { d: Drawing; title: string }) => (
-  <svg viewBox={roomy(d.viewBox)} className={`block ${SVG} max-h-[70dvh]`} role="img" aria-label={title} style={{ ["--sw" as string]: d.sw }} dangerouslySetInnerHTML={{ __html: d.inner }} />
-);
+export function DrawingSvg({ d, title, lazy }: { d: Drawing; title: string; lazy?: boolean }) {
+  const wait = lazy && d.inner.includes("<image ");
+  const svg = <svg viewBox={roomy(d.viewBox)} className={`block ${SVG} max-h-[70dvh]`} role="img" aria-label={title} style={{ ["--sw" as string]: d.sw }} dangerouslySetInnerHTML={{ __html: wait ? d.inner.replace(/(<image [^>]*?)\bhref=/g, "$1data-href=") : d.inner }} />;
+  return wait ? <LazyPictures>{svg}</LazyPictures> : svg;
+}
 
 function Coil({ base, from, to }: { base: BaseSpec; from: number; to: number }) {
   const s = base.straight / 2;
@@ -226,7 +229,7 @@ export function WallColours({ wall }: { wall: WallSpec }) {
   );
 }
 
-export function Diagram({ d }: { d: D }) {
+export function Diagram({ d, lazy }: { d: D; lazy?: boolean }) {
   switch (d.k) {
     case "symbol": {
       const panels = !d.crop && PANELS[d.id];
@@ -260,8 +263,8 @@ export function Diagram({ d }: { d: D }) {
         </div>
       );
     }
-    case "part": return <DrawingSvg d={handbook[d.product].parts[d.index]} title={captionOf(d)} />;
-    case "view": return <DrawingSvg d={handbook[d.product].views[d.index]} title={captionOf(d)} />;
+    case "part": return <DrawingSvg d={handbook[d.product].parts[d.index]} title={captionOf(d)} lazy={lazy} />;
+    case "view": return <DrawingSvg d={handbook[d.product].views[d.index]} title={captionOf(d)} lazy={lazy} />;
     case "coil": return <Coil base={d.base} from={d.from} to={d.to} />;
     case "wall": return <Wall wall={d.wall} from={d.from} to={d.to} />;
     case "u": return <U u={d.u} upTo={d.upTo} />;

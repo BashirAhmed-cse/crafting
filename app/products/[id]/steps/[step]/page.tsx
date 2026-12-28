@@ -8,7 +8,6 @@ import { TenRows, TenRowsNote } from "@/components/progress";
 import { Dot, Figure, Rows, Tag } from "@/components/ui";
 import { mistakes } from "@/content/mistakes";
 import { topicById } from "@/content/knowledge";
-import { labelsAll } from "@/content/new-ids";
 import { productById, products, stageIndex, stages } from "@/content/products";
 import { bn } from "@/lib/bn";
 import { wallsOf } from "@/lib/cards";
@@ -32,7 +31,9 @@ export default async function StepPage({ params }: PageProps<"/products/[id]/ste
   const next = i + 1 < p.steps.length ? `/products/${p.id}/steps/${p.steps[i + 1].id}` : `/products/${p.id}/quality`;
   const topic = s.topic && topicById(s.topic);
   const shape = shapeOf(p);
-  const labels = labelsAll(p.id) ? [...(s.dims?.length ? ["proposed" as const] : []), ...(s.needs?.some((x) => x.cord) ? ["estimated" as const] : [])] : [];
+  // Colour-change steps give the size inside the instruction instead of in the list below.
+  const sized = !!s.dims?.length || (!["machine", "technique"].includes(s.stage) && [s.title, ...s.action, s.result].some((x) => /[০-৯]\s*সেমি/.test(x)));
+  const labels = [...(sized ? ["proposed" as const] : []), ...(s.needs?.some((x) => x.cord) ? ["estimated" as const] : [])];
   const counted = s.part && /grow-|rows-/.test(s.id) && p.id + s.part !== "skyflap";
   return (
     <>
@@ -59,12 +60,12 @@ export default async function StepPage({ params }: PageProps<"/products/[id]/ste
           {counted && <div className="mt-4"><TenRowsNote product={p.id} turns={s.id.includes("grow-") ? (part?.disc ?? p.base)?.turns : undefined} walls={s.id.includes("rows-") ? wallsOf(p).filter((w) => p.id !== "trio" || w.label === part?.nameBn) : []} /></div>}
           {labels.length > 0 && <div className="mt-6 flex flex-wrap gap-2">{labels.map((x) => <Tag key={x} s={x} />)}</div>}
           <div className="mt-6">
-            <Rows rows={[["বানাচ্ছেন", s.making], [labelsAll(p.id) ? "প্রস্তাবিত মাপ" : "মাপ", s.dims?.map((d) => <span key={d} className="block">{d}</span>)], ["কতবার", s.count], ["কোথা থেকে শুরু", s.start], ["কর্ড কোথায়", s.cord], ["সুচ কোথায়", s.needle], ["কোন দিকে", s.direction], ["ধরবেন যেভাবে", s.hold], ["খেয়াল রাখুন", s.look], ["শেষে যেমন হবে", <strong key="r" className="font-medium">{s.result}</strong>]]} />
+            <Rows rows={[["বানাচ্ছেন", s.making], ["প্রস্তাবিত মাপ", s.dims?.map((d) => <span key={d} className="block">{d}</span>)], ["কতবার", s.count], ["কোথা থেকে শুরু", s.start], ["কর্ড কোথায়", s.cord], ["সুচ কোথায়", s.needle], ["কোন দিকে", s.direction], ["ধরবেন যেভাবে", s.hold], ["খেয়াল রাখুন", s.look], ["শেষে যেমন হবে", <strong key="r" className="font-medium">{s.result}</strong>]]} />
           </div>
           {p.origin && (
             <div className="mt-8">
               <h2 className="mb-3 text-xl">এগোনোর আগে মিলিয়ে নিন</h2>
-              <Checklist product={p.id} items={[{ id: `s:${s.id}:r`, title: s.result }, ...(s.dims?.some((d) => !s.result.includes(d)) ? [{ id: `s:${s.id}:d`, title: labelsAll(p.id) ? "প্রস্তাবিত মাপের সাথে মিলেছে" : "মাপ মিলেছে", detail: s.dims.join(", ") }] : []), { id: `s:${s.id}:l`, title: "এটি দেখেছি", detail: s.look }]} />
+              <Checklist product={p.id} items={[{ id: `s:${s.id}:r`, title: s.result }, ...(s.dims?.some((d) => !s.result.includes(d)) ? [{ id: `s:${s.id}:d`, title: "প্রস্তাবিত মাপের সাথে মিলেছে", detail: s.dims.join(", ") }] : []), { id: `s:${s.id}:l`, title: "এটি দেখেছি", detail: s.look }]} />
             </div>
           )}
           <div className="mt-5 grid grid-cols-2 gap-2.5">
