@@ -3,7 +3,7 @@ import type { BaseSpec, Diagram as D, SymbolId, UShape, WallSpec } from "@/conte
 import { handbook, symbols, type Drawing } from "@/content/handbook";
 import { isNew } from "@/content/new-ids";
 import { bn, bnr, cm, CORD_NAME } from "@/lib/bn";
-import { aroundAt, heightAt, ovalSize, roundDiameter } from "@/lib/geometry";
+import { aroundAt, baseSize, heightAt, roundDiameter } from "@/lib/geometry";
 import { Ar, C, coilPath, Dash, Dim, hex, INK, Line, T, Z } from "./kit";
 import { scenes } from "./scenes";
 
@@ -49,7 +49,8 @@ export const DrawingSvg = ({ d, title }: { d: Drawing; title: string }) => (
 
 function Coil({ base, from, to }: { base: BaseSpec; from: number; to: number }) {
   const s = base.straight / 2;
-  const dims = (n: number) => (base.shape === "round" ? { length: roundDiameter(n), width: roundDiameter(n) } : ovalSize(base.straight, n));
+  const dims = (n: number) => (base.shape === "round" ? { length: roundDiameter(n), width: roundDiameter(n) } : baseSize(base, n));
+  const gap = base.open ?? 0;
   const now = dims(to);
   const all = dims(base.turns);
   const round = base.shape === "round";
@@ -75,14 +76,14 @@ function Coil({ base, from, to }: { base: BaseSpec; from: number; to: number }) 
         )}
         {bit(1, from - 1).map((b) => (
           <g key={`a${b.f}`} opacity={0.38} fill="none">
-            <path d={coilPath(b.f, b.t, k, s)} stroke={INK} strokeWidth={w * 1.02} />
-            <path d={coilPath(b.f, b.t, k, s)} stroke={hex(b.cord)} strokeWidth={w * 0.8} />
+            <path d={coilPath(b.f, b.t, k, s, gap)} stroke={INK} strokeWidth={w * 1.02} />
+            <path d={coilPath(b.f, b.t, k, s, gap)} stroke={hex(b.cord)} strokeWidth={w * 0.8} />
           </g>
         ))}
         {bit(from, to).map((b) => (
           <g key={`b${b.f}`} fill="none">
-            <path d={coilPath(b.f, b.t, k, s)} stroke={INK} strokeWidth={w * 1.08} />
-            <path d={coilPath(b.f, b.t, k, s)} stroke={hex(b.cord)} strokeWidth={w * 0.78} />
+            <path d={coilPath(b.f, b.t, k, s, gap)} stroke={INK} strokeWidth={w * 1.08} />
+            <path d={coilPath(b.f, b.t, k, s, gap)} stroke={hex(b.cord)} strokeWidth={w * 0.78} />
           </g>
         ))}
         {!whole && (
@@ -100,21 +101,24 @@ function Coil({ base, from, to }: { base: BaseSpec; from: number; to: number }) 
 /** Front width at a row, following the shape of the measured table. */
 export function widthAt(w: WallSpec, n: number) {
   const a0 = w.table[0].around;
+  if (w.curve) return w.bottomW + (aroundAt(w, n) - a0) / Math.PI;
   const a1 = w.table[w.table.length - 1].around;
   return a1 === a0 ? w.bottomW : w.bottomW + ((w.topW - w.bottomW) * (aroundAt(w, n) - a0)) / (a1 - a0);
 }
 const strip = (w: WallSpec, n: number, cx: number, y0: number, k: number) => {
-  const h = heightAt(w, 1) * k;
   const a = (widthAt(w, Math.max(1, n - 1)) / 2) * k;
   const b = (widthAt(w, n) / 2) * k;
-  const y = y0 - (n - 1) * h;
+  const y = y0 - heightAt(w, n - 1) * k;
+  const h = (heightAt(w, n) - heightAt(w, n - 1)) * k;
   return `M${(cx - a).toFixed(1)} ${y.toFixed(1)}L${(cx - b).toFixed(1)} ${(y - h).toFixed(1)}H${(cx + b).toFixed(1)}L${(cx + a).toFixed(1)} ${y.toFixed(1)}Z`;
 };
+/** Widest part of the wall as drawn. A rounded wall is widest somewhere in the middle. */
+const wideOf = (w: WallSpec) => (w.curve ? Math.max(...w.table.map((p) => widthAt(w, p.n))) : w.topW);
 const cordAt = (w: WallSpec, n: number) => w.segs.find((g) => n >= g.from && n <= g.to)?.cord ?? "ivory";
 
 function Wall({ wall, from, to }: { wall: WallSpec; from: number; to: number }) {
   const total = heightAt(wall, wall.rows);
-  const k = Math.min(232 / wall.topW, 240 / total);
+  const k = Math.min(232 / wideOf(wall), 240 / total);
   const hAll = total * k;
   const cx = 196;
   const y0 = 56 + hAll;
@@ -122,8 +126,8 @@ function Wall({ wall, from, to }: { wall: WallSpec; from: number; to: number }) 
   const top = y0 - heightAt(wall, to) * k;
   const bot = y0 - heightAt(wall, from - 1) * k;
   const wt = (widthAt(wall, to) / 2) * k;
-  const all = (widthAt(wall, wall.rows) / 2) * k;
-  const side = (sign: number) => Array.from({ length: 9 }, (_, i) => `${(cx + sign * (widthAt(wall, Math.max(1, (i / 8) * wall.rows)) / 2) * k).toFixed(1)} ${(y0 - (i / 8) * hAll).toFixed(1)}`);
+  const all = (wall.curve ? wideOf(wall) / 2 : widthAt(wall, wall.rows) / 2) * k;
+  const side = (sign: number) => Array.from({ length: wall.curve ? 25 : 9 }, (_, j) => (wall.curve ? j / 3 : j)).map((i) => `${(cx + sign * (widthAt(wall, Math.max(1, (i / 8) * wall.rows)) / 2) * k).toFixed(1)} ${(y0 - (wall.curve ? heightAt(wall, (i / 8) * wall.rows) * k : (i / 8) * hAll)).toFixed(1)}`);
   const outline = `M${side(-1).join("L")}L${side(1).reverse().join("L")}`;
   const xr = cx + all + 24;
   return (
@@ -141,7 +145,7 @@ function Wall({ wall, from, to }: { wall: WallSpec; from: number; to: number }) 
       <T x={xr + 8} y={Math.min(y0 - 6, (y0 + top) / 2 + 2)} s={18} a="start">{bnr(heightAt(wall, to))}</T>
       <T x={xr + 8} y={Math.min(y0 + 12, (y0 + top) / 2 + 20)} s={15} a="start">সেমি</T>
       <ellipse cx={cx} cy={top} rx={wt} ry={Math.min(9, wt * 0.08)} fill="none" stroke={INK} strokeWidth={2.4} />
-      <T x={cx} y={wall.rise ? y0 - hAll - 16 : Math.max(22, top - 18)} s={18}>চারপাশ {cm(aroundAt(wall, to))}</T>
+      <T x={cx} y={wall.rise || wall.curve ? y0 - hAll - 16 : Math.max(22, top - 18)} s={18}>চারপাশ {cm(aroundAt(wall, to))}</T>
       <Line d={`M${cx - all - 20} ${y0 + 4}H${cx + all + 20}`} w={4} />
       <T x={cx} y={y0 + 34} s={16}>তলা (টেবিলে)</T>
     </svg>
@@ -190,7 +194,7 @@ function U({ u, upTo }: { u: UShape; upTo: number }) {
 /** Where every colour sits on a wall, with row numbers. */
 export function WallColours({ wall }: { wall: WallSpec }) {
   const total = heightAt(wall, wall.rows);
-  const k = Math.min(190 / wall.topW, 280 / total);
+  const k = Math.min(190 / wideOf(wall), 280 / total);
   const y0 = 24 + Math.max(total * k, wall.segs.length * 21);
   const cx = 112;
   const mid = wall.segs.map((s) => y0 - heightAt(wall, (s.from - 1 + s.to) / 2) * k);

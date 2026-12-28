@@ -31,6 +31,38 @@ const Weight = ({ x, y }: { x: number; y: number }) => (
   </g>
 );
 
+/** Base raised to the left. With `wall`, the last rows lie on the table and curve up into the base. */
+const tiltClear = (a: number, wall: boolean) => {
+  const rad = (a * Math.PI) / 180;
+  const pts: [number, number, boolean][] = [[196, 214, !wall]];
+  for (let i = 1; i < (wall ? 11 : 7); i++) {
+    const [x, y] = pts[i - 1];
+    const g = wall ? rad * Math.min(1, (i - 1) / 6) : rad;
+    const d = wall ? 20 : 25;
+    pts.push([x - d * Math.cos(g), y - d * Math.sin(g), !wall || i > 6]);
+  }
+  const [bx, by] = pts[wall ? 7 : 0];
+  const [ex, ey] = pts[pts.length - 1];
+  const R = wall ? 44 : 78;
+  return (
+    <>
+      <Line d="M20 230H380" w={5} />
+      <path d={`M${bx - (wall ? 16 : 0)} ${by}H${bx - R - 14}`} stroke={INK} strokeWidth={2} strokeDasharray="6 5" />
+      <path d={`M${bx - R} ${by}A${R} ${R} 0 0 1 ${bx - Math.cos(rad) * R} ${by - Math.sin(rad) * R}`} fill="none" stroke={INK} strokeWidth={3} markerEnd="url(#hb-a)" />
+      {pts.map(([x, y, isBase], i) => <circle key={i} cx={x} cy={y} r={wall ? 10 : 12} fill={hex(isBase ? "sky" : "ivory")} stroke={INK} strokeWidth={3} />)}
+      <circle cx={222} cy={214} r={12} fill={hex("mustard")} stroke={INK} strokeWidth={3} />
+      <path d="M209 128V204" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+      <T x={240} y={138} s={16}>সুচ</T>
+      <T x={Math.max(34, Math.min(200, ex))} y={Math.max(22, ey - 22)} s={17}>তলা</T>
+      <T x={312} y={62} s={18}>তলার কোণ</T>
+      <T x={312} y={92} s={24}>{bn(a)}°</T>
+      <P d="M300 180L238 206" />
+      <T x={318} y={172} s={17}>নতুন কর্ড ডানে</T>
+      <T x={200} y={268} s={17}>{wall ? "দেয়ালের শেষ সারি টেবিলে, তলা ওপরে" : "পুরো পাকে একই কোণ রাখুন"}</T>
+    </>
+  );
+};
+
 export const scenes: Record<SceneId, { caption: string; draw: (v: V) => ReactNode }> = {
   slantCut: {
     caption: "মাথা তেরছা কাটলে মাঝের ফুটো ছোট হয়",
@@ -364,6 +396,7 @@ export const scenes: Record<SceneId, { caption: string; draw: (v: V) => ReactNod
   tilt: {
     caption: "সামনে থেকে দেখা: তলা বাঁ হাতে কাত, নতুন কর্ড টেবিলে",
     draw: (v) => {
+      if (v.wall !== undefined) return tiltClear(num(v, "angle", 85), !!v.wall);
       const a = num(v, "angle", 85);
       const rad = (a * Math.PI) / 180;
       const px = 196;

@@ -11,7 +11,7 @@ The computer must stay on while the phone uses the app. Progress, records and ph
 
 ## What the app does
 
-- **Home and Products:** 13 products with large pictures, size, difficulty, estimated cord and progress, plus filters and search.
+- **Home and Products:** 17 products with large pictures, size, difficulty, estimated cord and progress, plus filters and search.
 - **Product workspace:** nine stages from the finished look to the quality check, with a button that resumes at the right step.
 - **Guided steps:** one action per screen, with a diagram, Bengali instructions, materials, warnings, common mistakes and corrections. Progress saves automatically.
 - **Part guides:** size, colours, cord, starting point, direction, steps, checkpoints, mistakes and final inspection for each part.
@@ -37,8 +37,12 @@ The computer must stay on while the phone uses the app. Progress, records and ph
 | Little Paw Mat | 67 |
 | Ripple Vanity Tray | 61 |
 | Atelier Strap Tote | 66 |
+| Dawn Tissue Cover | 56 |
+| Orb Lidded Basket | 72 |
+| Harvest Carry Basket | 70 |
+| Gather Bowl Tray Set | 71 |
 
-The last five come from the reference photos, not the handbook. Their sizes, turns, rows, cord and times are our own proposals, calculated from ten rows = 4.0 cm. The large pictures are 3D drawings of the design. The original photo is shown inside each guide.
+The last nine come from the reference photos, not the handbook. Their sizes, turns, rows, cord and times are our own proposals, calculated from ten rows = 4.0 cm. The large pictures are 3D drawings of the design. The original photo is shown inside each guide.
 
 These counts include the shared cord, machine and practice steps. Once she has done those for one product, she can tick them off quickly in the next.
 
@@ -70,6 +74,13 @@ No product has been made from these guides, so all sizes are proposed and all co
 - **Ripple:** the wave divider is a flat strip, machine sewn, then bent and sewn into the tray by hand. Whether it stands firmly is untested.
 - **Atelier:** the straps are made first and sewn on in three rounds, after wall rows 10, 40 and 72. This method and the load it can carry are untested. Try the small strap practice step first.
 
+**The four products added on 27 December 2026**
+
+- **Dawn:** the oval roof starts around a paper template, with an open slot in the middle. Measure the tissue box first.
+- **Orb:** the wall swells out and closes in again, so the holding angle changes on every row. The cord ring under the lid is our addition.
+- **Harvest:** the handles are sewn from the inside of the basket. The knots in the photo are replaced by sewn joins with coiled buttons over them. The load it can carry is unknown.
+- **Gather:** the hand-holes are made by lifting four rows over a 12 cm gap (there is a practice step). The bowls are very small to turn on the machine. By calculation only about 0.8 cm is free around the five bowls, so check the first bowl in the tray before making the rest.
+
 **Where the handbook was silent or unclear**
 
 - Washing and cleaning are not covered. The guides mark that advice as added by us.
@@ -81,10 +92,12 @@ No product has been made from these guides, so all sizes are proposed and all co
 
 - Production build, type check and lint pass.
 - Turn sizes, wall rows, colours and cord totals match the handbook's tables. Every handbook step is used in a guide. Run it again with `node scripts/check-content.mjs`.
-- All 1,084 pages and 177 images load.
+- All 1,411 pages and 236 images load.
 - With the first eight products, 212 pages were measured at 360 px and 1280 px wide, with no sideways overflow, missing pictures or browser errors. This covered every stage, part, topic and record page, and a sample of the step screens.
 - 36 interaction checks pass, including resume, un-ticking, zoom, the completion screen, photos after reload, and backup and restore.
 - The five added guides were checked on a sample of screens at phone and desktop width.
+- All 323 pages of the four newest guides were measured at 360 px and 1280 px wide, with no sideways overflow or missing pictures.
+- The 1,051 pages of the first 13 products were saved before the four newest were added and compared afterwards. They are identical.
 - The content of the first eight products was compared before and after the additions and is identical. Saved progress, records and measurements from before the additions are kept.
 - Testing used Chrome on this computer at phone sizes. It has not been opened on a real phone yet.
 
@@ -99,7 +112,7 @@ No product has been made from these guides, so all sizes are proposed and all co
 - `content/`: product guides in `products/`, shared steps, mistakes, knowledge topics, and handbook data in `generated/`
 - `lib/`: saving, photos, geometry, Bengali numbers and card data
 - `public/handbook/`: the handbook's pictures; `public/icon.svg`
-- `content/new/`: measurements and drawings of the five added products; `public/new/`: their pictures
+- `content/new/`: measurements and drawings of the nine added products; `public/new/`: their pictures
 - `scripts/render/`: draws the 3D pictures. Run `node scripts/render/new-products.mjs <product>`
 - `scripts/import-handbook.mjs` and `scripts/check-content.mjs`
 

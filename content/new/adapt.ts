@@ -1,6 +1,6 @@
 import type { Cord, Drawing } from "../types";
 import type { BaseSpec, Palette, Step, WallSpec } from "../types";
-import { amounts, cordTable, drawing, rings, wallPart, topSize } from "./spec";
+import { amounts, cordTable, drawing, rings, wallPart, topSize, widest } from "./spec";
 
 /** Where the work starts in each kind of step. The first match wins. */
 const STARTS: [RegExp, string][] = [
@@ -35,8 +35,9 @@ export function basketPalettes(b: BaseSpec, w: WallSpec, sets: { name: string; n
     const W = { ...w, segs: w.segs.map((s, i) => ({ ...s, cord: x.wall[i] })) };
     const t = topSize(B, W);
     const h = t.height + 2;
+    const L = w.curve ? widest(w).width : t.length;
     const inner = `<g transform="translate(0 ${-(t.width / 2) - 1.5})">${wallPart(B, W, "").inner.replace(/<(path class="hb-|text)[\s\S]*$/, "")}</g>${rings(B)}`;
-    const d: Drawing = drawing(x.name, [-t.length / 2, -t.width / 2 - h, t.length, t.width + h], inner, []);
+    const d: Drawing = drawing(x.name, [-L / 2, -t.width / 2 - h, L, t.width + h], inner, []);
     const sum = cordTable([["তলা", amounts.base(B)], ["দেয়াল", amounts.wall(W)]]).at(-1)!;
     return { name: x.name, note: x.note, draw: d, cords: { ivory: sum.ivory, mustard: sum.mustard, sky: sum.sky } };
   });
