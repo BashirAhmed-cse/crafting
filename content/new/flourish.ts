@@ -22,6 +22,8 @@ export const LINK = Math.sqrt(GAP ** 2 - (A + B - 0.4) ** 2);
 export const bigCm = baseCm(1, BIG);
 export const smallCm = baseCm(1, SMALL);
 export const scrollCm = bigCm + LINK + smallCm;
+/** Length to cut for one scroll. The bit over is cut off again once the large coil is sewn, so it never ends up in the scroll. */
+export const CUT = Math.ceil((scrollCm + 1.5) / 5) * 5;
 
 /** The large coil lies in the notch and touches both discs. */
 const nx = ((R + A) ** 2 - (E + A) ** 2 + endX ** 2) / (2 * endX);
@@ -125,12 +127,15 @@ export const layout = (upTo = 9): Drawing =>
 
 const amount = (c: Cord, v: number) => ({ ivory: 0, mustard: 0, sky: 0, [c]: v }) as Record<Cord, number>;
 const twice = (a: Record<Cord, number>) => ({ ivory: a.ivory * 2, mustard: a.mustard * 2, sky: a.sky * 2 });
+/** Worked out once and then coloured, so every colour version needs the same amount in total. */
+const table = cordTable([["মাঝের বড় চাকতি", amounts.base(mainDisc)], ["দুই পাশের চাকতি", twice(amounts.base(endDisc))], ["ছয়টি S-নকশা", amount("sky", (6 * CUT) / 100)], ["ফিনিশিং ও জোড়া", { ivory: 0.3, mustard: 0, sky: 0.3 }]]);
 export const cordsFor = (disc: Cord, scroll: Cord) => {
-  const d = (t: typeof mainDisc) => amounts.base({ ...t, segs: t.segs.map((s) => ({ ...s, cord: disc })) });
-  const left = { ivory: 0, mustard: 0, sky: 0 };
-  left[disc] += 0.3;
-  left[scroll] += 0.3;
-  return cordTable([["মাঝের বড় চাকতি", d(mainDisc)], ["দুই পাশের চাকতি", twice(d(endDisc))], ["ছয়টি S-নকশা", amount(scroll, (6 * scrollCm) / 100)], ["ফিনিশিং ও জোড়া", left]]);
+  return table.map((r) => {
+    const v = { ivory: 0, mustard: 0, sky: 0 };
+    v[disc] += r.ivory;
+    v[scroll] += r.sky;
+    return { ...r, ...v };
+  });
 };
 const cord = cordsFor("ivory", "sky");
 export const flourish: HandbookProduct = {

@@ -10,7 +10,7 @@ import { Origin, Palettes } from "@/components/origin";
 import { Back, btn, Card, Dot, Figure, H2, List, More, Page, Rows, secondary, Tag } from "@/components/ui";
 import { Zoom } from "@/components/zoom";
 import { handbook } from "@/content/handbook";
-import { showsLabels } from "@/content/new-ids";
+import { labelsAll, showsLabels } from "@/content/new-ids";
 import { productById, products, stageIndex, stages, stepsOf } from "@/content/products";
 import type { Cord, Product, StageId } from "@/content/types";
 import { bn, bnr, cm, CORD_FULL, CORD_NAME, metres } from "@/lib/bn";
@@ -209,7 +209,7 @@ export default async function Stage({ params }: PageProps<"/products/[id]/[stage
                     <span>
                       <span className="block text-[15px] text-soft">অংশ {bn(n + 1)}</span>
                       <span className="block font-head text-xl font-semibold leading-tight">{c.nameBn}{c.count ? `, ${c.count}` : ""}</span>
-                      <span className="mt-1 block text-[15px] leading-snug">{c.dims.slice(0, 2).join(", ")}</span>
+                      <span className="mt-1 block text-[15px] leading-snug">{labelsAll(p.id) && "প্রস্তাবিত: "}{c.dims.slice(0, 2).join(", ")}</span>
                       <span className="mt-1.5 flex gap-1.5">{c.cords.map((x) => <Dot key={x.cord} c={x.cord} />)}</span>
                     </span>
                   </Link>
@@ -227,7 +227,8 @@ export default async function Stage({ params }: PageProps<"/products/[id]/[stage
         {s.id === "quality" && (
           <>
             <p className="mb-5">পণ্যটি সামনে রেখে এক এক করে দেখুন। ঠিক থাকলে টিক দিন।</p>
-            {showsLabels(p.id) && <div className="mb-5"><Tag s="proposed" /></div>}
+            {showsLabels(p.id) && <div className={labelsAll(p.id) ? "mb-5 flex flex-wrap gap-2" : "mb-5"}><Tag s="proposed" />{labelsAll(p.id) && <Tag s="estimated" />}</div>}
+            {labelsAll(p.id) && <p className="mb-5 text-[15px] text-soft">এখানের সব মাপ প্রস্তাবিত। পণ্যটি এখনো বানিয়ে মাপা হয়নি, তাই একটু কমবেশি হতে পারে।</p>}
             <Checklist product={p.id} items={qualityOf(p)} />
             <Finish shape={shapeOf(p)} />
           </>

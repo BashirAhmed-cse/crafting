@@ -6,11 +6,11 @@ import { cordLine, dash, line, zig, type Pt } from "./draw";
 import { adjustOf, amounts, base, basePart, baseTable, commonChecks, cordTable, drawing, pic, rings, threadOf, type Region } from "./spec";
 
 /**
- * Little Paw Mat: one oval pad, four oval toes and two rows of cord around everything.
+ * Little Paw Mat: one oval pad and four oval toes, each with its own ivory rings, and two rows of cord around everything.
  * Positions are in cm from the middle of the pad, x to the right and y towards the toes.
  */
-export const pad = base(7.2, [["mustard", 35]]);
-export const toe = base(2.4, [["mustard", 12]]);
+export const pad = base(7.2, [["mustard", 32], ["ivory", 35]]);
+export const toe = base(2.4, [["mustard", 10], ["ivory", 12]]);
 const PR = 14; // half the width of the pad
 const TR = 4.8;
 const HALF = pad.straight / 2;
@@ -109,12 +109,13 @@ export const sideRegion: Region = [region[0], -1, region[2], 1.4];
 
 /* ---------------------------------------------------------------- drawing */
 export const flip = (p: Pt[]): Pt[] => p.map(([x, y]) => [x, -y]);
-const tint = (b: BaseSpec, c: Cord) => ({ ...b, segs: b.segs.map((s) => ({ ...s, cord: c })) });
+/** The inner turns in one colour, the outer rings in another. */
+const tint = (b: BaseSpec, c: Cord, ring: Cord) => ({ ...b, segs: b.segs.map((s, i) => ({ ...s, cord: i ? ring : c })) });
 /** Share of the outline that is laid, 0 to 1. */
 export const part = (p: Pt[], share: number) => p.slice(0, Math.max(2, Math.round(p.length * share)));
 export function plan(c: { pad: Cord; toes: Cord; edge: Cord } = { pad: "mustard", toes: "mustard", edge: "ivory" }, upTo = 9, rows: [number, number] = [1, 1], o = 1) {
-  let s = `<g opacity="${o}">${rings(tint(pad, c.pad))}`;
-  toes.forEach((t, i) => { if (upTo > i) s += `<g transform="translate(${t.at[0].toFixed(2)} ${(-t.at[1]).toFixed(2)}) rotate(${(-t.deg).toFixed(2)})">${rings(tint(toe, c.toes))}</g>`; });
+  let s = `<g opacity="${o}">${rings(tint(pad, c.pad, c.edge))}`;
+  toes.forEach((t, i) => { if (upTo > i) s += `<g transform="translate(${t.at[0].toFixed(2)} ${(-t.at[1]).toFixed(2)}) rotate(${(-t.deg).toFixed(2)})">${rings(tint(toe, c.toes, c.edge))}</g>`; });
   s += "</g>";
   if (rows[0]) s += cordLine(line(flip(part(row1, rows[0]))), c.edge);
   if (rows[1]) s += cordLine(line(flip(part(row2, rows[1]))), c.edge);
@@ -144,7 +145,7 @@ export const cordsFor = (c: { pad: Cord; toes: Cord; edge: Cord }) => {
   const left = zero();
   left[c.pad] += 0.3;
   left[c.edge] += 0.2;
-  return cordTable([["বড় প্যাড", amounts.base(tint(pad, c.pad))], ["চারটি আঙুল", times(amounts.base(tint(toe, c.toes)), 4)], ["চারপাশের ২ সারি", rim], ["ফিনিশিং ও জোড়া", left]]);
+  return cordTable([["বড় প্যাড", amounts.base(tint(pad, c.pad, c.edge))], ["চারটি আঙুল", times(amounts.base(tint(toe, c.toes, c.edge)), 4)], ["চারপাশের ২ সারি", rim], ["ফিনিশিং ও জোড়া", left]]);
 };
 const cord = cordsFor({ pad: "mustard", toes: "mustard", edge: "ivory" });
 const o = ovalSize(toe.straight, toe.turns);
@@ -157,7 +158,7 @@ export const paw: HandbookProduct = {
     drawing("নিচে থেকে", region, pic("paw", "bottom", region), []),
     drawing("পাশে থেকে: এক কর্ড পুরু", sideRegion, pic("paw", "side", sideRegion), [{ t: `${cm1(total.length)} সেমি`, h: [-total.length / 2, total.length / 2, 3], from: 0 }]),
   ],
-  parts: [basePart(pad, "বড় প্যাড: ৩৫ পাক"), basePart(toe, `আঙুল: ১২ পাক, ৪টি, ${cm1(o.length)} × ${cm1(o.width)} সেমি`), layout()],
+  parts: [basePart(pad, "বড় প্যাড: ৩৫ পাক, শেষ ৩ পাক সাদা"), basePart(toe, `আঙুল: ১২ পাক, শেষ ২ পাক সাদা, ৪টি, ${cm1(o.length)} × ${cm1(o.width)} সেমি`), layout()],
   rowTables: [baseTable(pad, "বড় প্যাডের প্রতি পাক"), baseTable(toe, "আঙুলের প্রতি পাক")],
   cordTable: cord,
   threadM: threadOf(cord),
@@ -167,6 +168,7 @@ export const paw: HandbookProduct = {
     "আঙুল ও প্যাড শুধু ছোট জায়গায় ছোঁয়। চারপাশের দুই সারি জোড়াকে কতটা শক্ত করে, তা পরীক্ষা করতে হবে।",
     "নিচে পিছলায়। কর্ডের ম্যাট একা মেঝেতে রাখবেন না, আলাদা অ্যান্টি-স্লিপ আন্ডারলে দরকার।",
     "১০ সারির চওড়া ৪.০ সেমি ধরা। অন্য রকম হলে নকশার কাগজ নতুন মাপে আঁকতে হবে।",
+    "সাদা কিনারা কত চওড়া, তা ছবি দেখে আন্দাজ করা। ছবিতে মাপ লেখা নেই।",
     "ধোয়া ও টেকসই পরীক্ষা হয়নি। সময়, কর্ড ও সুতা হিসাব করে বের করা।",
   ],
   steps: [
