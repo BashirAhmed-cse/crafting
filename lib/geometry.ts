@@ -1,4 +1,4 @@
-import type { BaseSpec, Cord, WallSpec } from "@/content/types";
+import type { Amount, BaseSpec, WallSpec } from "@/content/types";
 
 /** The handbook counts one sewn row as 0.4 cm (ten rows = 4.0 cm). Not yet tested on her machine. */
 export const ROW = 0.4;
@@ -48,13 +48,13 @@ export const wallCm = (wall: WallSpec, from: number, to: number) => {
   for (let n = Math.max(2, from); n <= to; n++) t += aroundAt(wall, n) - Math.PI * ROW;
   return t;
 };
-export const cordsOfBase = (b: BaseSpec): Record<Cord, number> => {
-  const r = { ivory: 0, mustard: 0, sky: 0 };
-  for (const s of b.segs) r[s.cord] += baseCm(s.from, s.to, cordStraight(b)) / 100;
+export const cordsOfBase = (b: BaseSpec): Amount => {
+  const r: Amount = { ivory: 0, mustard: 0, sky: 0 };
+  for (const s of b.segs) r[s.cord] = (r[s.cord] ?? 0) + baseCm(s.from, s.to, cordStraight(b)) / 100;
   return r;
 };
-export const cordsOfWall = (w: WallSpec): Record<Cord, number> => {
-  const r = { ivory: 0, mustard: 0, sky: 0 };
-  for (const s of w.segs) r[s.cord] += wallCm(w, s.from, s.to) / 100;
+export const cordsOfWall = (w: WallSpec): Amount => {
+  const r: Amount = { ivory: 0, mustard: 0, sky: 0 };
+  for (const s of w.segs) r[s.cord] = (r[s.cord] ?? 0) + wallCm(w, s.from, s.to) / 100;
   return r;
 };

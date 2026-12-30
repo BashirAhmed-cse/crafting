@@ -6,7 +6,7 @@ import { ProgressBar, Restart, SaveWarning, StartButton, Timeline } from "@/comp
 import { Back, H2, List, Page, Rows, Tag } from "@/components/ui";
 import { handbook } from "@/content/handbook";
 import { productById, products, stages } from "@/content/products";
-import { metres } from "@/lib/bn";
+import { JUTE_NAME, metres } from "@/lib/bn";
 import { shapeOf } from "@/lib/shape";
 
 export const generateStaticParams = () => products.map((p) => ({ id: p.id }));
@@ -34,7 +34,7 @@ export default async function Workspace({ params }: PageProps<"/products/[id]">)
           <div className="my-6"><ProgressBar shape={shape} /></div>
           <StartButton shape={shape} />
           <div className="mt-6">
-            <Rows rows={[["নকশার মাপ", <span key="s" className="flex flex-wrap items-center gap-2">{p.size}<Tag s="proposed" /></span>], ["কর্ড", <span key="c" className="flex flex-wrap items-center gap-2">{metres(p.cordM)}<Tag s="estimated" /></span>], ["কঠিনতা", p.difficulty], ["সময়", `আনুমানিক ${p.hours}`], ["ওজন", `আনুমানিক ${p.weight}`], ["বানানো যাবে?", p.feasible]]} />
+            <Rows rows={[...(p.material ? [["উপাদান", JUTE_NAME] as [string, string]] : []), ["নকশার মাপ", <span key="s" className="flex flex-wrap items-center gap-2">{p.size}<Tag s="proposed" /></span>], ["কর্ড", <span key="c" className="flex flex-wrap items-center gap-2">{metres(p.cordM)}<Tag s="estimated" /></span>], ["কঠিনতা", p.difficulty], ["সময়", `আনুমানিক ${p.hours}`], ["ওজন", `আনুমানিক ${p.weight}`], ["বানানো যাবে?", p.feasible]]} />
           </div>
           <H2>শুরু থেকে শেষ, ৯টি পর্ব</H2>
           <Timeline shape={shape} stages={stages} />

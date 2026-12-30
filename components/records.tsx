@@ -1,8 +1,9 @@
 "use client";
-import { isNew } from "@/content/new-ids";
+import { isJute, isNew } from "@/content/new-ids";
+import type { Cord } from "@/content/types";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { bn, CORD_HEX, CORD_NAME } from "@/lib/bn";
+import { bn, CORD_HEX, CORD_NAME, COTTON, JUTE } from "@/lib/bn";
 import { deletePhoto, getPhoto, putPhoto, shrink } from "@/lib/photos";
 import { replaceAll, update, useReady, useStudio, type ProtoRecord } from "@/lib/store";
 
@@ -13,7 +14,7 @@ const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slic
 const edit = (id: string, f: (r: ProtoRecord) => Partial<ProtoRecord>) => update((s) => ({ records: s.records.map((r) => (r.id === id ? { ...r, ...f(r) } : r)) }));
 
 export interface RecordGuide {
-  id: string; name: string; cordM: Record<"ivory" | "mustard" | "sky", number>; total: number; hours: string;
+  id: string; name: string; cordM: Partial<Record<Cord, number>>; total: number; hours: string;
   measures: { id: string; label: string; value: string }[];
 }
 
@@ -52,7 +53,7 @@ function asText(r: ProtoRecord, g: RecordGuide) {
   const line = (k: string, v?: string) => (v ? `${k}: ${v}` : "");
   return [
     `${g.name}, ${r.date}`, "আসল ফল (হাতে মাপা)",
-    ...(["ivory", "mustard", "sky"] as const).map((c) => line(`${CORD_NAME[c]} কর্ড, মিটার`, r.cord[c])),
+    ...[...COTTON, ...JUTE].map((c) => line(`${CORD_NAME[c]} কর্ড, মিটার`, r.cord[c])),
     line("সময়, মিনিট", r.minutes), ...g.measures.map((m) => line(m.label, r.dims[m.id])),
     line("জিগজ্যাগ চওড়া", r.machine.zigzag), line("সেলাইয়ের ঘর", r.machine.stitch), line("সুচ", r.machine.needle), line("সুতা", r.machine.thread), line("১০ সারির চওড়া", r.machine.tenRows),
     line("সমস্যা", r.problems), line("কীভাবে ঠিক হলো", r.fixes), line("অন্য কথা", r.notes),
@@ -87,9 +88,9 @@ function Editor({ r, g, n }: { r: ProtoRecord; g: RecordGuide; n: number }) {
         <section>
           <h3 className="mb-3 text-xl">কত কর্ড লাগল (মিটার)</h3>
           <div className="grid gap-4 sm:grid-cols-3">
-            {(["ivory", "mustard", "sky"] as const).filter((c) => g.cordM[c] > 0).map((c) => (
+            {[...COTTON, ...JUTE].filter((c) => (g.cordM[c] ?? 0) > 0).map((c) => (
               <div key={c} className="border-t-4 pt-3" style={{ borderColor: CORD_HEX[c] }}>
-                <Field label={CORD_NAME[c]} hint={`${isNew(g.id) ? "গাইডের" : "হ্যান্ডবুকের"} আন্দাজ ${bn(g.cordM[c])} মি`} inputMode="decimal" value={r.cord[c] ?? ""} onChange={(e) => edit(r.id, (x) => ({ cord: { ...x.cord, [c]: e.target.value } }))} />
+                <Field label={CORD_NAME[c]} hint={`${isNew(g.id) ? "গাইডের" : "হ্যান্ডবুকের"} আন্দাজ ${bn(g.cordM[c]!)} মি`} inputMode="decimal" value={r.cord[c] ?? ""} onChange={(e) => edit(r.id, (x) => ({ cord: { ...x.cord, [c]: e.target.value } }))} />
               </div>
             ))}
           </div>
@@ -146,7 +147,7 @@ export function ProductRecords({ g }: { g: RecordGuide }) {
   const list = s.records.filter((r) => r.product === g.id);
   const add = () =>
     update((x) => ({
-      records: [{ id: newId(), product: g.id, date: new Date().toLocaleDateString("en-CA"), cord: {}, minutes: "", dims: {}, machine: { zigzag: "", stitch: "", needle: "", thread: "", tenRows: x.tenRows ? String(x.tenRows) : "" }, problems: "", fixes: "", notes: "", photos: [] }, ...x.records],
+      records: [{ id: newId(), product: g.id, date: new Date().toLocaleDateString("en-CA"), cord: {}, minutes: "", dims: {}, machine: { zigzag: "", stitch: "", needle: "", thread: "", tenRows: String((isJute(g.id) ? x.tenRowsJute : x.tenRows) || "") }, problems: "", fixes: "", notes: "", photos: [] }, ...x.records],
     }));
   if (!ready) return null;
   return (

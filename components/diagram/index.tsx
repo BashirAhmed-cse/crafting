@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { BaseSpec, Diagram as D, SymbolId, UShape, WallSpec } from "@/content/types";
+import type { Cord, BaseSpec, Diagram as D, SymbolId, UShape, WallSpec } from "@/content/types";
 import { handbook, symbols, type Drawing } from "@/content/handbook";
 import { isNew } from "@/content/new-ids";
 import { bn, bnr, cm, CORD_NAME } from "@/lib/bn";
@@ -31,7 +31,7 @@ export function captionOf(d: D): string {
   }
 }
 /** Pictures made in 3D show the design. Drawings show an action. Neither proves the method works. */
-export const kindOf = (d: D): "render" | "photo" | "drawing" => (d.k === "frame" || d.k === "part" || d.k === "view" ? "render" : d.k === "hank" ? "photo" : "drawing");
+export const kindOf = (d: D): "render" | "photo" | "drawing" => (d.k === "frame" || d.k === "part" || d.k === "view" ? "render" : d.k === "hank" ? (["ivory", "mustard", "sky"].includes(d.cord) ? "photo" : "render") : "drawing");
 
 const SVG = "h-auto w-full";
 /** Drawings made of equal panels. On a phone they go two in a row, so the lettering stays readable. */
@@ -272,11 +272,14 @@ export function Diagram({ d, lazy }: { d: D; lazy?: boolean }) {
     case "hank":
       return (
         <div className="relative aspect-[4/3] w-full">
-          <Image src={`/handbook/hank${{ ivory: "W", mustard: "M", sky: "B" }[d.cord]}.jpg`} alt={`${CORD_NAME[d.cord]} কর্ডের বান্ডিল`} fill unoptimized className="object-cover" />
+          <Image src={hankOf(d.cord)} alt={`${CORD_NAME[d.cord]} কর্ডের বান্ডিল`} fill unoptimized className="object-cover" />
         </div>
       );
   }
 }
+
+/** Cotton has photos from the handbook. Jute has drawn pictures. */
+export const hankOf = (c: Cord) => ({ ivory: "/handbook/hankW.jpg", mustard: "/handbook/hankM.jpg", sky: "/handbook/hankB.jpg" })[c as string] ?? `/new/hank-${c}.webp`;
 
 /** Arrowheads shared by every drawing. Rendered once in the layout. */
 export const DiagramDefs = () => (

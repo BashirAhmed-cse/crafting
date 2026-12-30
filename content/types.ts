@@ -1,6 +1,12 @@
-export type Cord = "ivory" | "mustard" | "sky";
+export type CottonCord = "ivory" | "mustard" | "sky";
+/** 4mm jute cord, in the colours of the owner's photos. Used only by the jute products. */
+export type JuteCord = "olive" | "sage" | "jute" | "brown" | "cream" | "pale";
+export type Cord = CottonCord | JuteCord;
+/** Metres (or any amount) per colour. The three cotton colours are always there, jute colours only where used. */
+export type Amount = Record<CottonCord, number> & { [other: string]: number };
 /** Products added after the handbook, from the owner's reference photos. */
-export type NewId = "haven" | "flourish" | "paw" | "ripple" | "atelier" | "dawn" | "orb" | "harvest" | "gather" | "bloom" | "soleil" | "swirl" | "rosette" | "whisker";
+export type JuteId = "burrow" | "lattice" | "meander" | "meadow" | "eclipse" | "orbit" | "cradle" | "filigree" | "keepsake";
+export type NewId = JuteId | "haven" | "flourish" | "paw" | "ripple" | "atelier" | "dawn" | "orb" | "harvest" | "gather" | "bloom" | "soleil" | "swirl" | "rosette" | "whisker";
 export type ProductId = "quartet" | "halo" | "honey" | "harbour" | "skyline" | "trio" | "cloud" | "sky" | NewId;
 
 /** The labels used everywhere to say how sure a figure is. */
@@ -146,7 +152,7 @@ export interface Palette {
   name: string;
   note: string;
   draw: Drawing;
-  cords: Record<Cord, number>;
+  cords: Amount;
 }
 
 export interface Product {
@@ -165,6 +171,8 @@ export interface Product {
   hero: { src: string; w: number; h: number };
   /** The owner's own photo is the main picture, unchanged, and the guide makes exactly that product. */
   exact?: true;
+  /** Set on the products made of 4mm jute cord. All others are cotton. */
+  material?: "jute";
   feasible: string;
   explain: string[];
   features: string[];

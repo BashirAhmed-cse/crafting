@@ -1,3 +1,4 @@
+import { bnr } from "@/lib/bn";
 import type { Drawing } from "../types";
 import { cordLine, line, zig, type Pt } from "./draw";
 import { drawing, type Region } from "./spec";
@@ -32,4 +33,17 @@ export const UNSURE = {
   first: "এটি এখনো একবারও বানানো হয়নি। ছবিতে কোনো মাপ লেখা নেই, তাই সব মাপ আমাদের প্রস্তাব।",
   ten: "১০ সারির চওড়া ৪.০ সেমি ধরা হয়েছে। আপনার মেশিনে অন্য রকম হলে পাক ও সারির সংখ্যা বদলাবে।",
   sums: "সময়, কর্ড, ওজন ও সুতা হিসাব করে বের করা, মেপে নয়।",
+};
+/** Straight rows side by side with their size. Long strips are drawn thicker than they are, so the rows stay visible on a phone. */
+export const stripPlanOf = (len: number, rows: number, cord: Cord, caption: string, upTo = rows): Drawing => {
+  const k = Math.max(1, len / 40), h = rows * 0.4 * k, r = 0.2 * k, x = len / 2 - r;
+  let s = "";
+  for (let n = upTo; n >= 1; n--) {
+    const y = -0.4 * k * (n - 0.5), e = n % 2 ? 1 : -1;
+    s += cordLine(`M${-x} ${y}H${x}${n > 1 ? `M${e * x} ${y}A${r} ${r} 0 0 ${e > 0 ? 1 : 0} ${e * x} ${y + 0.4 * k}` : ""}`, cord, 1, 0.4 * k);
+  }
+  return drawing(caption, [-len / 2, -h - 0.4 * k, len, h + 0.8 * k], s, [
+    { t: `${bnr(len)} সেমি`, h: [-len / 2, len / 2, len * 0.06 + 1], from: 0 },
+    { t: `${bnr(rows * 0.4)} সেমি`, v: [-h, 0, len / 2 + len * 0.03 + 0.6], from: len / 2 },
+  ]);
 };

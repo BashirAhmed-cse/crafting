@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { bn, metres } from "@/lib/bn";
+import { bn, JUTE_NAME, metres } from "@/lib/bn";
 import { progressOf, useReady, useStudio, type Shape } from "@/lib/store";
 import { Stitch } from "./stitch";
 
@@ -11,7 +11,7 @@ export interface CardData {
   /** Day it joined the catalogue, and its place in it. */
   added: string; place: number;
   /** The picture is the owner's own photo. Tall ones are framed on the card only. */
-  photo?: boolean; palettes?: string[][]; hero: { src: string; w: number; h: number }; tags: string[]; shape: Shape;
+  photo?: boolean; jute?: boolean; palettes?: string[][]; hero: { src: string; w: number; h: number }; tags: string[]; shape: Shape;
 }
 export function ProductCard({ p, eager, first }: { p: CardData; eager?: boolean; first?: boolean }) {
   const s = useStudio();
@@ -27,6 +27,7 @@ export function ProductCard({ p, eager, first }: { p: CardData; eager?: boolean;
         <h3 className="text-[22px]" lang="en"><Link href={`/products/${p.id}`}>{p.name}</Link></h3>
         <p className="mt-1.5 leading-snug">{p.short}</p>
         <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px] leading-snug">
+          {p.jute && <><dt className="text-soft">উপাদান</dt><dd className="font-medium">{JUTE_NAME}</dd></>}
           <dt className="text-soft">নকশার মাপ</dt><dd>{p.size}</dd>
           <dt className="text-soft">কঠিনতা</dt><dd>{p.difficulty}</dd>
           <dt className="text-soft">কর্ড</dt><dd>আনুমানিক {metres(p.cordM)}</dd>
@@ -49,7 +50,7 @@ export function ProductCard({ p, eager, first }: { p: CardData; eager?: boolean;
     </article>
   );
 }
-const FILTERS = [["all", "সব"], ["bags", "ব্যাগ"], ["decor", "ঘর সাজানো"], ["dining", "খাবার টেবিল"], ["storage", "জিনিস রাখা"], ["beginner", "সহজ"], ["intermediate", "মাঝারি"], ["advanced", "কঠিন"]] as const;
+const FILTERS = [["all", "সব"], ["bags", "ব্যাগ"], ["decor", "ঘর সাজানো"], ["dining", "খাবার টেবিল"], ["storage", "জিনিস রাখা"], ["beginner", "সহজ"], ["intermediate", "মাঝারি"], ["advanced", "কঠিন"], ["jute", "পাটের দড়ি"], ["cotton", "কটন কর্ড"]] as const;
 
 /** Her choice of order, kept apart from her progress and records. */
 type Order = "new" | "old";

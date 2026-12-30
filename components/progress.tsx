@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect } from "react";
+import { isJute } from "@/content/new-ids";
 import { bn } from "@/lib/bn";
 import { progressOf, restart, setMark, update, useReady, useSaveFailed, useStudio, visit, type Shape } from "@/lib/store";
 import { Stitch } from "./stitch";
@@ -135,15 +136,16 @@ export function SaveWarning() {
 }
 
 /** Measured width of ten rows, and what it changes. */
-export function TenRows() {
+export function TenRows({ jute }: { jute?: boolean }) {
   const s = useStudio();
   const ready = useReady();
-  const w = s.tenRows;
+  const key = jute ? "tenRowsJute" : "tenRows";
+  const w = s[key];
   return (
     <div className="rounded-2xl border border-sky bg-sky-wash p-5">
-      <label htmlFor="ten" className="font-medium">আপনার ১০ সারির চওড়া (সেমি)</label>
+      <label htmlFor={key} className="font-medium">{jute ? "পাটের দড়িতে আপনার ১০ সারির" : "আপনার ১০ সারির"} চওড়া (সেমি)</label>
       <input
-        id="ten"
+        id={key}
         key={ready ? "ready" : "loading"}
         type="number"
         inputMode="decimal"
@@ -153,7 +155,8 @@ export function TenRows() {
         defaultValue={w ?? ""}
         onChange={(e) => {
           const v = parseFloat(e.target.value);
-          update(() => ({ tenRows: v >= 3 && v <= 5 ? v : null }));
+          const n = v >= 3 && v <= 5 ? v : null;
+          update(() => (jute ? { tenRowsJute: n } : { tenRows: n }));
         }}
         placeholder="যেমন 4.0"
         className="mt-2 block h-13 w-36 rounded-xl border border-ink/40 bg-paper px-4 text-xl"
@@ -166,12 +169,14 @@ export function TenRows() {
 }
 /** Same rule as the handbook table: keep the size, change the count. */
 export const scaled = (n: number, width: number) => Math.round((n * 4) / width);
-export function TenRowsNote({ product, turns, walls }: { product: string; turns?: number; walls: { label: string; rows: number; segs: { name: string; to: number }[] }[] }) {
-  const w = useStudio().tenRows;
+export function TenRowsNote({ product, turns, walls, base }: { product: string; base?: string; turns?: number; walls: { label: string; rows: number; segs: { name: string; to: number }[] }[] }) {
+  const s = useStudio();
+  const jute = isJute(product);
+  const w = jute ? s.tenRowsJute : s.tenRows;
   if (w === null)
     return (
       <Link href={`/products/${product}/steps/machine-ten`} className="block rounded-2xl border border-mustard bg-mustard-wash px-5 py-4 leading-snug">
-        <span className="font-medium">আগে ১০ সারির মাপ নিন।</span> সব পাক ও সারি ১০ সারি = ৪.০ সেমি ধরে লেখা। আপনার মেশিনে এটি এখনো মাপা হয়নি।
+        <span className="font-medium">আগে {jute ? "পাটের দড়িতে " : ""}১০ সারির মাপ নিন।</span> সব পাক ও সারি ১০ সারি = ৪.০ সেমি ধরে লেখা। আপনার মেশিনে এটি এখনো মাপা হয়নি।{jute ? " কটন কর্ডের মাপ এখানে চলবে না।" : ""}
       </Link>
     );
   if (Math.abs(w - 4) < 0.05) return null;
@@ -179,7 +184,7 @@ export function TenRowsNote({ product, turns, walls }: { product: string; turns?
     <div className="rounded-2xl border border-mustard bg-mustard-wash px-5 py-4 leading-snug">
       <p className="font-medium">আপনার ১০ সারি {bn(w)} সেমি। তৈরি মাপ ঠিক রাখতে সংখ্যা বদলান:</p>
       <ul className="mt-2 space-y-1">
-        {turns && <li>{product === "dawn" ? "ছাদ" : "তলা"}: {bn(turns)} পাকের বদলে {bn(scaled(turns, w))} পাক</li>}
+        {turns && <li>{base ?? (product === "dawn" ? "ছাদ" : "তলা")}: {bn(turns)} পাকের বদলে {bn(scaled(turns, w))} পাক</li>}
         {walls.map((x) => (
           <li key={x.label}>
             {x.label}: {bn(x.rows)} সারির বদলে {bn(scaled(x.rows, w))} সারি

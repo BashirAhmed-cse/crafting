@@ -79,3 +79,11 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The shared technique drawings are in cotton colours. On jute pages the same drawings show jute shades. */
+[data-cord="jute"] svg [stroke="#6fb2dc"] { stroke: #cfa566; }
+[data-cord="jute"] svg [fill="#6fb2dc"] { fill: #cfa566; }
+[data-cord="jute"] svg [stroke="#d9a312"] { stroke: #b17c40; }
+[data-cord="jute"] svg [fill="#d9a312"] { fill: #b17c40; }
+[data-cord="jute"] svg [stroke="#f0e8d6"] { stroke: #e6d8bb; }
+[data-cord="jute"] svg [fill="#f0e8d6"] { fill: #e6d8bb; }

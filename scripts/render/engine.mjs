@@ -8,7 +8,7 @@ import os from "node:os";
 import sharp from "sharp";
 
 const lin = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
-export const COLORS = { ivory: lin("#efe6d2"), mustard: lin("#d69a1c"), sky: lin("#7fb4d3"), thread: lin("#e6decc") };
+export const COLORS = { ivory: lin("#efe6d2"), mustard: lin("#d69a1c"), sky: lin("#7fb4d3"), thread: lin("#e6decc"), olive: lin("#66742c"), sage: lin("#8db096"), jute: lin("#c99d5c"), brown: lin("#a9733a"), cream: lin("#efe6d2"), pale: lin("#dccdae") };
 const NAMES = Object.keys(COLORS);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

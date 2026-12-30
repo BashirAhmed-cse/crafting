@@ -9,7 +9,7 @@ import { Dot, Figure, Rows, Tag } from "@/components/ui";
 import { mistakes } from "@/content/mistakes";
 import { topicById } from "@/content/knowledge";
 import { productById, products, stageIndex, stages } from "@/content/products";
-import { bn } from "@/lib/bn";
+import { bn, JUTE_NAME } from "@/lib/bn";
 import { wallsOf } from "@/lib/cards";
 import { shapeOf } from "@/lib/shape";
 
@@ -38,7 +38,7 @@ export default async function StepPage({ params }: PageProps<"/products/[id]/ste
   return (
     <>
       <PlayerTop shape={{ ...shape, steps: shape.steps.map((x) => ({ ...x, title: "" })) }} step={s.id} index={i} stage={part ? `${stage.title}: ${part.nameBn}` : stage.title} />
-      <main className="mx-auto grid max-w-5xl gap-6 px-5 pb-36 pt-5 lg:grid-cols-2 lg:gap-12 lg:px-10 lg:pt-8">
+      <main data-cord={p.material} className="mx-auto grid max-w-5xl gap-6 px-5 pb-36 pt-5 lg:grid-cols-2 lg:gap-12 lg:px-10 lg:pt-8">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="font-medium text-mustard-deep">ধাপ {bn(i + 1)}</p>
           <h1 className="mb-4 text-[27px]">{s.title}</h1>
@@ -54,10 +54,11 @@ export default async function StepPage({ params }: PageProps<"/products/[id]/ste
               </li>
             ))}
           </ol>
-          {s.id === "machine-ten" && <div className="mt-6"><TenRows /></div>}
+          {s.id === "machine-ten" && <div className="mt-6"><TenRows jute={!!p.material} /></div>}
+          {p.material && <p className="mt-6 text-[15px] text-soft">উপাদান: {JUTE_NAME}। এই গাইডে কর্ড মানে পাটের দড়ি, কটন কর্ড নয়।</p>}
           {s.needs && <ul className="mt-6 flex flex-wrap gap-2" aria-label="যা লাগবে">{s.needs.map((x) => <li key={x.text} className="flex items-center gap-2 rounded-xl border border-line bg-paper px-3.5 py-2 leading-snug">{x.cord && <Dot c={x.cord} />}{x.text}</li>)}</ul>}
           {s.warning && <p className="mt-6 rounded-2xl border border-mustard bg-mustard-wash px-5 py-4 leading-snug"><strong className="font-semibold">জরুরি: </strong>{s.warning}</p>}
-          {counted && <div className="mt-4"><TenRowsNote product={p.id} turns={s.id.includes("grow-") ? (part?.disc ?? p.base)?.turns : undefined} walls={s.id.includes("rows-") ? wallsOf(p).filter((w) => p.id !== "trio" || w.label === part?.nameBn) : []} /></div>}
+          {counted && <div className="mt-4"><TenRowsNote product={p.id} base={p.material && part?.nameBn} turns={s.id.includes("grow-") ? (part?.disc ?? p.base)?.turns : undefined} walls={s.id.includes("rows-") ? wallsOf(p).filter((w) => p.id !== "trio" || w.label === part?.nameBn) : []} /></div>}
           {labels.length > 0 && <div className="mt-6 flex flex-wrap gap-2">{labels.map((x) => <Tag key={x} s={x} />)}</div>}
           <div className="mt-6">
             <Rows rows={[["বানাচ্ছেন", s.making], ["প্রস্তাবিত মাপ", s.dims?.map((d) => <span key={d} className="block">{d}</span>)], ["কতবার", s.count], ["কোথা থেকে শুরু", s.start], ["কর্ড কোথায়", s.cord], ["সুচ কোথায়", s.needle], ["কোন দিকে", s.direction], ["ধরবেন যেভাবে", s.hold], ["খেয়াল রাখুন", s.look], ["শেষে যেমন হবে", <strong key="r" className="font-medium">{s.result}</strong>]]} />
@@ -76,7 +77,7 @@ export default async function StepPage({ params }: PageProps<"/products/[id]/ste
                 <p><span className="font-medium">খেয়াল রাখুন:</span> {s.look}</p>
                 <p><span className="font-medium">নিরাপত্তা:</span> আঙুল সুচ থেকে ৩ সেমি দূরে রাখুন। পিন আগে খুলুন।</p>
                 <Tag s={s.status} />
-                <p className="text-[15px] text-soft">{p.origin && !["machine", "technique"].includes(s.stage) ? "হ্যান্ডবুকের সাধারণ সেলাইয়ের নিয়ম এই পণ্যের প্রস্তাবিত মাপে সাজানো। পণ্যটি হ্যান্ডবুকে নেই এবং এখনো বানিয়ে পরীক্ষা হয়নি।" : s.extra ? "এই ধাপ হ্যান্ডবুকে নেই, আমাদের যোগ করা।" : s.source ? `হ্যান্ডবুকের ${p.name} গাইডের ${bn(s.source)} নম্বর ধাপ থেকে।` : "হ্যান্ডবুকের মেশিন ও অনুশীলন অধ্যায় থেকে।"}</p>
+                <p className="text-[15px] text-soft">{p.material ? "৪ মিমি পাটের দড়ির জন্য আমাদের প্রস্তাবিত নিয়ম। পাট কটনের চেয়ে শক্ত, তাই কটন গাইডের সেটিং বা ফল এখানে ধরা হয়নি। এখনো বানিয়ে পরীক্ষা হয়নি।" : p.origin && !["machine", "technique"].includes(s.stage) ? "হ্যান্ডবুকের সাধারণ সেলাইয়ের নিয়ম এই পণ্যের প্রস্তাবিত মাপে সাজানো। পণ্যটি হ্যান্ডবুকে নেই এবং এখনো বানিয়ে পরীক্ষা হয়নি।" : s.extra ? "এই ধাপ হ্যান্ডবুকে নেই, আমাদের যোগ করা।" : s.source ? `হ্যান্ডবুকের ${p.name} গাইডের ${bn(s.source)} নম্বর ধাপ থেকে।` : "হ্যান্ডবুকের মেশিন ও অনুশীলন অধ্যায় থেকে।"}</p>
               </div>
             </Sheet>
             {!!s.mistakes?.length && (

@@ -1,14 +1,14 @@
-import { bn, bnr, cm } from "@/lib/bn";
+import { bn, bnr, cm, COTTON, JUTE } from "@/lib/bn";
 import { aroundAt, baseSize, cordsOfBase, cordsOfWall, cordStraight, heightAt, ROW, turnCm } from "@/lib/geometry";
+import { HEX } from "./draw";
 import type { BaseRow, CordRow, Drawing, HandbookProduct, WallRow } from "../handbook";
-import type { BaseSpec, Cord, NewId, Seg, WallSpec } from "../types";
+import type { Amount, BaseSpec, Cord, NewId, Seg, WallSpec } from "../types";
 
 /**
  * The added products have no handbook page. Every figure here is our own proposal:
  * sizes are chosen in whole rows (0.4 cm), and the rest is calculated from them.
  */
-const HEX: Record<Cord, string> = { ivory: "#f0e8d6", mustard: "#d9a312", sky: "#6fb2dc" };
-const CORDS: Cord[] = ["ivory", "mustard", "sky"];
+const CORDS: Cord[] = [...COTTON, ...JUTE];
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export const base = (straight: number, bands: [Cord, number][], open?: number): BaseSpec => ({ shape: straight ? "oval" : "round", straight, ...(open ? { open } : {}), turns: bands[bands.length - 1][1], segs: segsOf(bands) });
@@ -73,17 +73,17 @@ export const wallTable = (w: WallSpec, title = "দেয়ালের মা�
   const rows: WallRow[] = w.table.filter((p) => p.n > 1 && (!w.curve || p.n === 2 || p.n % 5 === 0 || w.segs.some((s) => s.to === p.n))).map((p) => ({ n: p.n, cord: w.segs.find((s) => p.n >= s.from && p.n <= s.to)!.cord, height: r1(p.height), around: r1(p.around) }));
   return { title, kind: "wall" as const, rows };
 };
-type Amount = Record<Cord, number>;
 /** Cord per part in metres, then the sum, 10% extra and the total. */
 export function cordTable(parts: [string, Amount][]): CordRow[] {
   const line = (part: string, a: Amount): CordRow => {
-    const v = { ivory: r1(a.ivory), mustard: r1(a.mustard), sky: r1(a.sky) };
-    return { part, ...v, total: r1(v.ivory + v.mustard + v.sky) };
+    const v: Amount = { ivory: 0, mustard: 0, sky: 0 };
+    for (const c of CORDS) if (a[c] !== undefined) v[c] = r1(a[c]);
+    return { part, ...v, total: r1(CORDS.reduce((t, c) => t + (v[c] ?? 0), 0)) };
   };
   const rows = parts.map(([n, a]) => line(n, a));
-  const sum = (list: CordRow[]) => Object.fromEntries(CORDS.map((c) => [c, list.reduce((t, r) => t + r[c], 0)])) as Amount;
+  const sum = (list: CordRow[]) => Object.fromEntries(CORDS.filter((c) => list.some((r) => r[c] !== undefined)).map((c) => [c, list.reduce((t, r) => t + (r[c] ?? 0), 0)])) as Amount;
   const used = line("যোগফল", sum(rows));
-  const extra = line("১০% বাড়তি", { ivory: used.ivory * 0.1, mustard: used.mustard * 0.1, sky: used.sky * 0.1 });
+  const extra = line("১০% বাড়তি", Object.fromEntries(CORDS.filter((c) => used[c] !== undefined).map((c) => [c, used[c]! * 0.1])) as Amount);
   return [...rows, used, extra, line("মোট, ESTIMATED", sum([used, extra]))];
 }
 export const amounts = { base: cordsOfBase, wall: cordsOfWall };
