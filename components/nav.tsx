@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isJute } from "@/content/new-ids";
 
 const items = [
   { href: "/", label: "হোম", d: "M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" },
@@ -43,7 +44,7 @@ export function Nav() {
             </li>
           ))}
         </ul>
-        <p className="mt-auto px-3 text-sm leading-relaxed text-soft">৪ মিমি কটন কর্ড আর জিগজ্যাগ মেশিনে হাতে বানানো পণ্য।</p>
+        <p className="mt-auto px-3 text-sm leading-relaxed text-soft">{isJute(path.split("/")[2] ?? "") ? "৪ মিমি পাটের দড়ি" : "৪ মিমি কটন কর্ড"} আর জিগজ্যাগ মেশিনে হাতে বানানো পণ্য।</p>
       </nav>
     </>
   );

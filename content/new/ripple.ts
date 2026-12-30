@@ -1,5 +1,5 @@
 import type { HandbookProduct } from "../handbook";
-import type { Cord, Drawing } from "../types";
+import type { Amount, Cord, Drawing } from "../types";
 import { cordLine, dash, HEX, line, type Pt } from "./draw";
 import { adjustOf, amounts, base, basePart, baseTable, basketViews, commonChecks, cordTable, drawing, leaningWall, rings, segsOf, threadOf, wallPart, wallTable } from "./spec";
 
@@ -65,7 +65,7 @@ export const template = (): Drawing => {
     ]);
 };
 
-export const stripCords = (segs = stripSegs) => { const a: Record<Cord, number> = { ivory: 0, mustard: 0, sky: 0 }; for (const s of segs) a[s.cord] += ((s.to - s.from + 1) * STRIP) / 100; return a; };
+export const stripCords = (segs = stripSegs) => { const a: Amount = { ivory: 0, mustard: 0, sky: 0 }; for (const s of segs) a[s.cord] += ((s.to - s.from + 1) * STRIP) / 100; return a; };
 const cord = cordTable([
   ["তলা", amounts.base(trayBase)],
   ["বডি (দেয়াল)", amounts.wall(trayWall)],

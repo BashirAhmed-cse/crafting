@@ -1,7 +1,7 @@
 import { cm } from "@/lib/bn";
 import { aroundAt, heightAt } from "@/lib/geometry";
 import type { HandbookProduct } from "../handbook";
-import type { Cord, Drawing, Palette } from "../types";
+import type { Amount, Cord, Drawing, Palette } from "../types";
 import { dash, HEX, move, num, text } from "./draw";
 import { tallRegions, view } from "./round";
 import { adjustOf, amounts, base, basePart, baseTable, commonChecks, cordTable, drawing, leaningWall, threadOf, topSize, wallPart, wallTable } from "./spec";
@@ -31,7 +31,7 @@ export const trayTop = topSize(trayBase, trayWall);
 export const RING_R = Math.round((bowlTop.length / (2 * Math.sin(Math.PI / 5)) + 0.1) * 100) / 100;
 /** Room between the bowls and the inside of the tray, at the height of the bowl rims. */
 export const SPARE = trayWall.bottomW / 2 + Math.tan((TRAY_LEAN * Math.PI) / 180) * (0.4 + bowlTop.height) - 0.4 - (RING_R + bowlTop.length / 2);
-const times = (o: Record<Cord, number>, n: number) => ({ ivory: o.ivory * n, mustard: o.mustard * n, sky: o.sky * n });
+const times = (o: Amount, n: number) => ({ ivory: o.ivory * n, mustard: o.mustard * n, sky: o.sky * n });
 const trayWallM = amounts.wall(trayWall);
 const extraM = (2 * (TRAY_ROWS - HOLE.from) * EXTRA) / 100;
 const cord = cordTable([
@@ -147,8 +147,8 @@ const sets: { name: string; note: string; tray: Cord; body: Cord; rim: Cord }[] 
   { name: "নীল ট্রে, সাদা বাটি", note: "হালকা টেবিলে সুন্দর নজর কাড়ে।", tray: "sky", body: "ivory", rim: "sky" },
 ];
 export const gatherPalettes: Palette[] = sets.map((x) => {
-  const none = { ivory: 0, mustard: 0, sky: 0 };
-  const swap = (o: Record<Cord, number>, m: Partial<Record<Cord, Cord>>) => { const r = { ...none }; for (const k of ["ivory", "mustard", "sky"] as Cord[]) r[m[k] ?? k] += o[k]; return r; };
+  const none: Amount = { ivory: 0, mustard: 0, sky: 0 };
+  const swap = (o: Amount, m: Partial<Record<Cord, Cord>>) => { const r = { ...none }; for (const k of ["ivory", "mustard", "sky"] as Cord[]) r[m[k] ?? k] += o[k]; return r; };
   const T = { mustard: x.tray }, B = { ivory: x.body, mustard: x.rim };
   const sum = cordTable([["তলা", swap(amounts.base(trayBase), T)], ["দেয়াল", swap({ ...none, mustard: trayWallM.mustard + extraM }, T)], ["বাটির তলা", swap(times(amounts.base(bowlBase), BOWLS), B)], ["বাটির দেয়াল", swap(times(amounts.wall(bowlWall), BOWLS), B)]]).at(-1)!;
   return { name: x.name, note: x.note, draw: drawing(x.name, [-M - 0.5, -M - 0.5, 2 * M + 1, 2 * M + 1], nest(BOWLS, x.tray, x.body, x.rim), []), cords: { ivory: sum.ivory, mustard: sum.mustard, sky: sum.sky } };

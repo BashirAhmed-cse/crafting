@@ -14,7 +14,7 @@ const { isNew, newIds } = await import("@/content/new-ids");
 const bad = [];
 const ok = (c, m) => { if (!c) bad.push(m); };
 const near = (a, b, t, m) => ok(Math.abs(a - b) <= t, `${m}: ${a.toFixed(2)} vs handbook ${b}`);
-const CORDS = ["ivory", "mustard", "sky"];
+const CORDS = ["ivory", "mustard", "sky", "olive", "sage", "jute", "brown", "cream", "pale"];
 
 const FIRST = ["quartet", "halo", "honey", "harbour", "skyline", "trio", "cloud", "sky"];
 ok(FIRST.every((id, i) => products[i].id === id), "the eight handbook products come first, in order");
@@ -85,15 +85,15 @@ for (const p of products) {
   }
   if (p.walls.length) {
     const base = cordsOfBase(p.base);
-    if (p.id !== "trio") for (const c of CORDS) near(base[c], row(/^তলা|^ছাদ/)[c], 0.11, `${p.id} base ${c}`);
-    const wall = { ivory: 0, mustard: 0, sky: 0 };
-    for (const w of p.walls.filter((x) => !x.part)) for (const c of CORDS) wall[c] += cordsOfWall(w.spec)[c];
+    if (p.id !== "trio") for (const c of CORDS) near(base[c] ?? 0, row(/^তলা|^ছাদ/)[c] ?? 0, 0.11, `${p.id} base ${c}`);
+    const wall = Object.fromEntries(CORDS.map((c) => [c, 0]));
+    for (const w of p.walls.filter((x) => !x.part)) for (const c of CORDS) wall[c] += cordsOfWall(w.spec)[c] ?? 0;
     for (const w of p.walls.filter((x) => x.part)) {
       cover(p.steps.filter((s) => s.id.startsWith(`${w.part}-rows`)), "wall", 3, w.spec.rows, w.spec.segs, `${p.id} ${w.part}`);
       const c = p.components.find((x) => x.id === w.part);
-      for (const x of CORDS) near(cordsOfWall(w.spec)[x] * w.count, c.cords.find((y) => y.cord === x)?.meters ?? 0, 0.11, `${p.id} ${w.part} ${x}`);
+      for (const x of CORDS) near((cordsOfWall(w.spec)[x] ?? 0) * w.count, c.cords.find((y) => y.cord === x)?.meters ?? 0, 0.11, `${p.id} ${w.part} ${x}`);
     }
-    for (const c of CORDS) near(wall[c], row(/দেয়াল/)[c], 0.25, `${p.id} wall ${c}`);
+    for (const c of CORDS) near(wall[c], row(/দেয়াল/)[c] ?? 0, 0.25, `${p.id} wall ${c}`);
   }
   const t = h.rowTables.find((x) => x.kind === "base");
   for (const r of t.rows) {

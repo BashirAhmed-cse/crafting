@@ -1,7 +1,7 @@
 import { bn } from "@/lib/bn";
 import { ovalSize } from "@/lib/geometry";
 import type { HandbookProduct } from "../handbook";
-import type { BaseSpec, Cord, Drawing } from "../types";
+import type { Amount, BaseSpec, Cord, Drawing } from "../types";
 import { cordLine, dash, line, zig, type Pt } from "./draw";
 import { adjustOf, amounts, base, basePart, baseTable, commonChecks, cordTable, drawing, pic, rings, threadOf, type Region } from "./spec";
 
@@ -137,9 +137,9 @@ export const layout = (): Drawing =>
   ]);
 
 /* ---------------------------------------------------------------- data */
-const times = (a: Record<Cord, number>, n: number) => ({ ivory: a.ivory * n, mustard: a.mustard * n, sky: a.sky * n });
+const times = (a: Amount, n: number) => ({ ivory: a.ivory * n, mustard: a.mustard * n, sky: a.sky * n });
 export const cordsFor = (c: { pad: Cord; toes: Cord; edge: Cord }) => {
-  const zero = () => ({ ivory: 0, mustard: 0, sky: 0 });
+  const zero = (): Amount => ({ ivory: 0, mustard: 0, sky: 0 });
   const rim = zero();
   rim[c.edge] = (row1Cm + row2Cm) / 100;
   const left = zero();

@@ -1,6 +1,6 @@
 import { baseCm, roundDiameter } from "@/lib/geometry";
 import type { HandbookProduct } from "../handbook";
-import type { Cord, Drawing } from "../types";
+import type { Amount, Cord, Drawing } from "../types";
 import { cordLine, dash, HEX, line, zig, type Pt } from "./draw";
 import { adjustOf, amounts, base, basePart, baseTable, commonChecks, cordTable, drawing, pic, rings, threadOf, type Region } from "./spec";
 
@@ -125,13 +125,13 @@ export const layout = (upTo = 9): Drawing =>
     { t: `${cm1(endX)} সেমি`, h: [-endX, 0, total.width / 2 + 3], from: 0 },
   ]);
 
-const amount = (c: Cord, v: number) => ({ ivory: 0, mustard: 0, sky: 0, [c]: v }) as Record<Cord, number>;
-const twice = (a: Record<Cord, number>) => ({ ivory: a.ivory * 2, mustard: a.mustard * 2, sky: a.sky * 2 });
+const amount = (c: Cord, v: number) => ({ ivory: 0, mustard: 0, sky: 0, [c]: v }) as Amount;
+const twice = (a: Amount) => ({ ivory: a.ivory * 2, mustard: a.mustard * 2, sky: a.sky * 2 });
 /** Worked out once and then coloured, so every colour version needs the same amount in total. */
 const table = cordTable([["মাঝের বড় চাকতি", amounts.base(mainDisc)], ["দুই পাশের চাকতি", twice(amounts.base(endDisc))], ["ছয়টি S-নকশা", amount("sky", (6 * CUT) / 100)], ["ফিনিশিং ও জোড়া", { ivory: 0.3, mustard: 0, sky: 0.3 }]]);
 export const cordsFor = (disc: Cord, scroll: Cord) => {
   return table.map((r) => {
-    const v = { ivory: 0, mustard: 0, sky: 0 };
+    const v: Amount = { ivory: 0, mustard: 0, sky: 0 };
     v[disc] += r.ivory;
     v[scroll] += r.sky;
     return { ...r, ...v };

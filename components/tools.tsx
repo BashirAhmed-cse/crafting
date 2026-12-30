@@ -1,16 +1,18 @@
 "use client";
 import { useState } from "react";
-import { bn, bnr, CORD_HEX, CORD_NAME, metres } from "@/lib/bn";
+import { bn, bnr, CORD_HEX, CORD_NAME, COTTON, JUTE, metres } from "@/lib/bn";
+import type { Cord } from "@/content/types";
 import { baseCm, ovalSize, roundDiameter } from "@/lib/geometry";
 import { update, useReady, useStudio } from "@/lib/store";
 import { scaled, TenRows } from "./progress";
 
-const COLOURS = ["ivory", "mustard", "sky"] as const;
 export interface ToolProduct {
   id: string; name: string; turns: number;
   walls: { label: string; rows: number; segs: { name: string; to: number }[] }[];
   /** Rows of the handbook cord table, without the extra and total lines. */
-  parts: { part: string; ivory: number; mustard: number; sky: number }[];
+  parts: ({ part: string } & Partial<Record<Cord, number>>)[];
+  /** Made of jute cord, so jute weights and jute test results apply. */
+  jute?: boolean;
 }
 const field = "h-13 w-full rounded-xl border border-ink/40 bg-paper px-4";
 const Num = ({ label, value, set, min = 0, max = 9999, step = 1 }: { label: string; value: string; set: (v: string) => void; min?: number; max?: number; step?: number }) => (
@@ -36,14 +38,16 @@ export function CordCalculator({ items }: { items: ToolProduct[] }) {
   const [id, setId] = useState(items[0].id);
   const [qty, setQty] = useState("1");
   const [extra, setExtra] = useState("10");
-  const grams10 = useStudio().grams10;
+  const s = useStudio();
   const ready = useReady();
   const p = items.find((x) => x.id === id)!;
+  const grams10 = p.jute ? s.grams10Jute : s.grams10;
+  const COLOURS: readonly Cord[] = p.jute ? JUTE.filter((c) => p.parts.some((r) => (r[c] ?? 0) > 0)) : COTTON;
   const q = Math.round(val(qty, 1, 50));
   const e = val(extra, 0, 50);
-  const sum = (c: (typeof COLOURS)[number]) => p.parts.reduce((t, r) => t + r[c], 0) * q * (1 + e / 100);
+  const sum = (c: Cord) => p.parts.reduce((t, r) => t + (r[c] ?? 0), 0) * q * (1 + e / 100);
   const all = COLOURS.reduce((t, c) => t + sum(c), 0);
-  const w = grams10 ? [grams10 / 10, grams10 / 10] : [7, 8];
+  const w = grams10 ? [grams10 / 10, grams10 / 10] : p.jute ? [9, 12] : [7, 8];
   return (
     <div>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -51,6 +55,7 @@ export function CordCalculator({ items }: { items: ToolProduct[] }) {
         <Num label="কয়টি বানাবেন" value={qty} set={setQty} min={1} max={50} />
         <Num label="বাড়তি কর্ড (%)" value={extra} set={setExtra} max={50} />
       </div>
+      {p.jute && <p className="mt-4 font-medium">উপাদান: ৪ মিমি পাটের দড়ি (4mm Jute Cord)</p>}
       <ul className="mt-6 grid gap-3 sm:grid-cols-3">
         {COLOURS.filter((c) => sum(c) > 0).map((c) => (
           <li key={c} className="rounded-2xl border border-line p-4">
@@ -62,22 +67,22 @@ export function CordCalculator({ items }: { items: ToolProduct[] }) {
       <dl className="mt-4 divide-y divide-line border-y border-line">
         <div className="flex justify-between py-3"><dt>মোট কর্ড</dt><dd className="font-semibold" data-testid="cord-total">{metres(all)}</dd></div>
         <div className="flex justify-between py-3"><dt>কর্ডের ওজন</dt><dd>{grams10 ? `প্রায় ${bn(Math.round(all * w[0]))} গ্রাম` : `${bn(Math.round(all * w[0]))}–${bn(Math.round(all * w[1]))} গ্রাম`}</dd></div>
-        <div className="flex justify-between py-3"><dt>সেলাই সুতা</dt><dd>প্রায় {bn(Math.ceil((all * 7.5) / 10) * 10)} মি</dd></div>
+        <div className="flex justify-between py-3"><dt>সেলাই সুতা</dt><dd>প্রায় {bn(Math.ceil((all * (p.jute ? 9 : 7.5)) / 10) * 10)} মি</dd></div>
       </dl>
       <h3 className="mb-2 mt-6 text-lg">অংশ ধরে ({bn(q)}টির জন্য, বাড়তি ছাড়া)</h3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[21rem] text-[15px]">
           <thead><tr className="border-b border-ink/40 text-left"><th className="py-2 font-medium">অংশ</th>{COLOURS.map((c) => <th key={c} className="py-2 text-right font-medium">{CORD_NAME[c]}</th>)}</tr></thead>
-          <tbody>{p.parts.map((r) => <tr key={r.part} className="border-b border-line"><td className="py-2 pr-2">{r.part}</td>{COLOURS.map((c) => <td key={c} className="py-2 text-right">{r[c] ? bnr(r[c] * q) : "০"}</td>)}</tr>)}</tbody>
+          <tbody>{p.parts.map((r) => <tr key={r.part} className="border-b border-line"><td className="py-2 pr-2">{r.part}</td>{COLOURS.map((c) => <td key={c} className="py-2 text-right">{r[c] ? bnr(r[c]! * q) : "০"}</td>)}</tr>)}</tbody>
         </table>
       </div>
-      <p className="mt-3 text-[15px] leading-snug text-soft">সূত্র: অংশগুলোর যোগফল × সংখ্যা × (১ + বাড়তি%)। মাপ মিটারে। হ্যান্ডবুকের আনুমানিক মান থেকে হিসাব, তাই মোট ০.১ মিটার কমবেশি দেখাতে পারে। সুতা প্রতি মিটার কর্ডে ৭.৫ মিটার ধরা।</p>
+      <p className="mt-3 text-[15px] leading-snug text-soft">সূত্র: অংশগুলোর যোগফল × সংখ্যা × (১ + বাড়তি%)। মাপ মিটারে। {p.jute ? "গাইডের আনুমানিক মান" : "হ্যান্ডবুকের আনুমানিক মান"} থেকে হিসাব, তাই মোট ০.১ মিটার কমবেশি দেখাতে পারে। সুতা প্রতি মিটার কর্ডে {p.jute ? "৯" : "৭.৫"} মিটার ধরা।</p>
       <div className="mt-5 max-w-sm">
         <label className="block">
-          <span className="mb-1 block text-[15px]">আপনার ১০ মিটার কর্ডের ওজন (গ্রাম), মাপলে লিখুন</span>
-          <input type="number" inputMode="decimal" min={20} max={300} key={ready ? "ready" : "loading"} defaultValue={grams10 ?? ""} onChange={(ev) => { const v = parseFloat(ev.target.value); update(() => ({ grams10: v >= 20 && v <= 300 ? v : null })); }} className={field} />
+          <span className="mb-1 block text-[15px]">আপনার ১০ মিটার {p.jute ? "পাটের দড়ির" : "কর্ডের"} ওজন (গ্রাম), মাপলে লিখুন</span>
+          <input type="number" inputMode="decimal" min={20} max={300} key={`${ready}${p.jute}`} defaultValue={grams10 ?? ""} onChange={(ev) => { const v = parseFloat(ev.target.value); const n = v >= 20 && v <= 300 ? v : null; update(() => (p.jute ? { grams10Jute: n } : { grams10: n })); }} className={field} />
         </label>
-        <p className="mt-1 text-[14px] text-soft">{grams10 ? "ওজন এখন আপনার মাপা মান থেকে।" : "না মাপলে প্রতি মিটার ৭ থেকে ৮ গ্রাম ধরা হয়। এটি আন্দাজ।"}</p>
+        <p className="mt-1 text-[14px] text-soft">{grams10 ? "ওজন এখন আপনার মাপা মান থেকে।" : `না মাপলে প্রতি মিটার ${p.jute ? "৯ থেকে ১২" : "৭ থেকে ৮"} গ্রাম ধরা হয়। এটি আন্দাজ।`}</p>
       </div>
     </div>
   );
@@ -148,10 +153,21 @@ export function MeasureCalculator() {
   );
 }
 export function RowAdjust({ items }: { items: ToolProduct[] }) {
-  const w = useStudio().tenRows;
+  return (
+    <>
+      <RowTable items={items.filter((p) => !p.jute)} />
+      <h3 className="mb-3 mt-10 text-xl">পাটের দড়ির পণ্য</h3>
+      <p className="mb-3 text-[15px] text-soft">পাট কটনের মতো নয়। ১০ সারির নমুনা পাটের দড়িতে আলাদা করে বানিয়ে মাপুন।</p>
+      <RowTable items={items.filter((p) => p.jute)} jute />
+    </>
+  );
+}
+function RowTable({ items, jute }: { items: ToolProduct[]; jute?: boolean }) {
+  const s = useStudio();
+  const w = jute ? s.tenRowsJute : s.tenRows;
   return (
     <div>
-      <TenRows />
+      <TenRows jute={jute} />
       {w !== null && Math.abs(w - 4) >= 0.05 && (
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[22rem] text-[15px]">
@@ -166,7 +182,7 @@ export function RowAdjust({ items }: { items: ToolProduct[] }) {
               ))}
             </tbody>
           </table>
-          <p className="mt-3 text-[15px] text-soft">সূত্র: নতুন সংখ্যা = মূল সংখ্যা × ৪ ÷ আপনার মাপ। বন্ধনীতে হ্যান্ডবুকের সংখ্যা।</p>
+          <p className="mt-3 text-[15px] text-soft">সূত্র: নতুন সংখ্যা = মূল সংখ্যা × ৪ ÷ আপনার মাপ। বন্ধনীতে {jute ? "গাইডের" : "হ্যান্ডবুকের"} সংখ্যা।</p>
         </div>
       )}
     </div>

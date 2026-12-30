@@ -25,6 +25,12 @@ export interface CordRow {
   mustard: number;
   sky: number;
   total: number;
+  olive?: number;
+  sage?: number;
+  jute?: number;
+  brown?: number;
+  cream?: number;
+  pale?: number;
 }
 export interface HandbookProduct {
   views: Drawing[];

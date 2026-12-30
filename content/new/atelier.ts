@@ -1,5 +1,5 @@
 import type { HandbookProduct } from "../handbook";
-import type { Cord, Drawing } from "../types";
+import type { Amount, Cord, Drawing } from "../types";
 import { cordLine, HEX, line, pointer, text, zig, type Pt } from "./draw";
 import { adjustOf, amounts, base, basePart, baseTable, basketRegions, commonChecks, cordTable, drawing, leaningWall, pic, threadOf, topSize, wallPart, wallTable, type Region } from "./spec";
 
@@ -127,9 +127,9 @@ export const places = (): Drawing =>
     { t: bn1(top.height), v: [-top.height, 0, top.length / 2 + 2.6], from: top.length / 2 },
   ]);
 
-const strapCords = (c: Cord) => { const a: Record<Cord, number> = { ivory: 0, mustard: 0, sky: 0 }; a[c] = (2 * STRAP_ROWS * STRAP) / 100; return a; };
+const strapCords = (c: Cord) => { const a: Amount = { ivory: 0, mustard: 0, sky: 0 }; a[c] = (2 * STRAP_ROWS * STRAP) / 100; return a; };
 export const cordsFor = (body: Cord, strap: Cord) => {
-  const left: Record<Cord, number> = { ivory: 0, mustard: 0, sky: 0 };
+  const left: Amount = { ivory: 0, mustard: 0, sky: 0 };
   left[body] += 0.3;
   left[strap] += 0.2;
   return cordTable([

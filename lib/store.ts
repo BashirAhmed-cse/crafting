@@ -31,10 +31,13 @@ export interface Studio {
   tenRows: number | null;
   /** Measured weight of ten metres of cord, in grams. */
   grams10: number | null;
+  /** The same two tests done with jute cord. Cotton results are never used for jute. */
+  tenRowsJute: number | null;
+  grams10Jute: number | null;
   records: ProtoRecord[];
 }
 const KEY = "cottoncraft:v1";
-const EMPTY: Studio = { v: 1, done: {}, marks: {}, checks: {}, last: {}, recent: [], completed: {}, tenRows: null, grams10: null, records: [] };
+const EMPTY: Studio = { v: 1, done: {}, marks: {}, checks: {}, last: {}, recent: [], completed: {}, tenRows: null, grams10: null, tenRowsJute: null, grams10Jute: null, records: [] };
 
 let state: Studio | null = null;
 let failed = false;

@@ -1,11 +1,11 @@
 import Image from "next/image";
-import type { Cord, Palette, Product } from "@/content/types";
-import { bn, CORD_NAME, metres } from "@/lib/bn";
+import type { Palette, Product } from "@/content/types";
+import { bn, CORD_NAME, COTTON, metres } from "@/lib/bn";
 import { DrawingSvg } from "./diagram";
 import { Dot, H2, List, Tag } from "./ui";
 import { Zoom } from "./zoom";
 
-const CORDS: Cord[] = ["ivory", "mustard", "sky"];
+const CORDS = COTTON;
 
 /** The photo an added product started from, and what we could and could not read from it. */
 export function Origin({ p }: { p: Product }) {

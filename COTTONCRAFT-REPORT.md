@@ -116,6 +116,14 @@ No product has been made from these guides, so all sizes are proposed and all co
 - The catalog sorts by the day a product was added (`lib/added.ts`), newest first by default. The choice is kept under `cottoncraft:sort`, apart from progress and records.
 - Checked: 1,804 pages and 298 pictures load. All 1,383 guide pages of the first 17 products are identical to before. All 379 pages of the five new guides fit a 360 px screen.
 
+## Nine jute products (2026-12-30)
+
+- Added Burrow Pet Basket, Lattice Loop Mat, Meander Oval Rug, Meadow Square Tray, Eclipse Two-Tone Tote, Orbit Round Shoulder Bag, Cradle Loop Tote, Filigree Storage Basket and Keepsake Lidded Box. The app has 31 products.
+- These nine are made of 4mm Jute Cord in the colours of the owner's photos. Their machine, practice and finishing steps are separate from the cotton ones (`content/new/jute.ts`, `jute-data.ts`, `jute-guide.ts`). The jute ten-row width is saved apart as `tenRowsJute`.
+- None has been made yet. Sizes are proposed, cord amounts, weights and times are estimates, and every jute making step says Prototype Test Required.
+- The nine photos are in `public/originals/`, byte for byte as supplied.
+- Checked: all 716 pages of the new guides fit 360 px and 1280 px screens with no missing pictures. The guide pages of the first 22 products read the same as before.
+
 ## Files
 
 **Changed:** `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `next.config.ts`

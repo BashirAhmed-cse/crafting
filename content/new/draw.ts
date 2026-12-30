@@ -1,8 +1,8 @@
-import { bn } from "@/lib/bn";
+import { bn, CORD_HEX } from "@/lib/bn";
 import type { Cord, Diagram, Drawing } from "../types";
 
 /** Pieces for the drawings of the added products. All positions are in cm, x to the right and y down. */
-export const HEX: Record<Cord, string> = { ivory: "#f0e8d6", mustard: "#d9a312", sky: "#6fb2dc" };
+export const HEX = CORD_HEX as Record<Cord, string>;
 const INK = "#12303f";
 const f = (v: number) => v.toFixed(2);
 export type Pt = [number, number];

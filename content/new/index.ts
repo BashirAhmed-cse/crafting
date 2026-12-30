@@ -10,6 +10,15 @@ import { soleil, soleilAdjust } from "./soleil";
 import { swirl, swirlAdjust } from "./swirl";
 import { rosette, rosetteAdjust } from "./rosette";
 import { whisker, whiskerAdjust } from "./whisker";
+import { burrow, burrowAdjust } from "./burrow";
+import { lattice, latticeAdjust } from "./lattice";
+import { meander, meanderAdjust } from "./meander";
+import { meadow, meadowAdjust } from "./meadow";
+import { eclipse, eclipseAdjust } from "./eclipse";
+import { orbit, orbitAdjust } from "./orbit";
+import { cradle, cradleAdjust } from "./cradle";
+import { filigree, filigreeAdjust } from "./filigree";
+import { keepsake, keepsakeAdjust } from "./keepsake";
 import { atelier, atelierAdjust } from "./atelier";
 import { flourish, flourishAdjust } from "./flourish";
 import { paw, pawAdjust } from "./paw";
@@ -17,8 +26,8 @@ import { ripple, rippleAdjust } from "./ripple";
 import { haven, havenAdjust } from "./haven";
 
 /** Products made from the owner's reference photos, in the same form as the handbook data. */
-const all: Record<NewId, HandbookProduct> = { haven, flourish, paw, ripple, atelier, dawn, orb, harvest, gather, bloom, soleil, swirl, rosette, whisker };
+const all: Record<NewId, HandbookProduct> = { haven, flourish, paw, ripple, atelier, dawn, orb, harvest, gather, bloom, soleil, swirl, rosette, whisker, burrow, lattice, meander, meadow, eclipse, orbit, cradle, filigree, keepsake };
 const drawn = arrows as Record<string, string>;
 for (const [id, p] of Object.entries(all)) for (const s of p.steps) s.overlay = drawn[`${id}-${s.frame}`];
 export const newData = all;
-export const newAdjust = { haven: havenAdjust, flourish: flourishAdjust, paw: pawAdjust, ripple: rippleAdjust, atelier: atelierAdjust, dawn: dawnAdjust, orb: orbAdjust, harvest: harvestAdjust, gather: gatherAdjust, bloom: bloomAdjust, soleil: soleilAdjust, swirl: swirlAdjust, rosette: rosetteAdjust, whisker: whiskerAdjust };
+export const newAdjust = { haven: havenAdjust, flourish: flourishAdjust, paw: pawAdjust, ripple: rippleAdjust, atelier: atelierAdjust, dawn: dawnAdjust, orb: orbAdjust, harvest: harvestAdjust, gather: gatherAdjust, bloom: bloomAdjust, soleil: soleilAdjust, swirl: swirlAdjust, rosette: rosetteAdjust, whisker: whiskerAdjust, burrow: burrowAdjust, lattice: latticeAdjust, meander: meanderAdjust, meadow: meadowAdjust, eclipse: eclipseAdjust, orbit: orbitAdjust, cradle: cradleAdjust, filigree: filigreeAdjust, keepsake: keepsakeAdjust };

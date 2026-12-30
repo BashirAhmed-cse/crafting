@@ -24,7 +24,7 @@ export const Tag = ({ s }: { s: Status }) => (
 );
 export const Dot = ({ c, s = 16 }: { c: string; s?: number }) => <span aria-hidden className="inline-block shrink-0 rounded-full border border-ink/40" style={{ width: s, height: s, background: CORD_HEX[c] }} />;
 
-export const Page = ({ children, wide }: { children: ReactNode; wide?: boolean }) => <main className={`mx-auto w-full px-5 pb-28 pt-6 lg:px-10 lg:pb-16 lg:pt-10 ${wide ? "max-w-6xl" : "max-w-3xl"}`}>{children}</main>;
+export const Page = ({ children, wide, cord }: { children: ReactNode; wide?: boolean; cord?: string }) => <main data-cord={cord} className={`mx-auto w-full px-5 pb-28 pt-6 lg:px-10 lg:pb-16 lg:pt-10 ${wide ? "max-w-6xl" : "max-w-3xl"}`}>{children}</main>;
 export const Card = ({ children, className = "" }: { children: ReactNode; className?: string }) => <div className={`rounded-2xl border border-line bg-paper p-5 ${className}`}>{children}</div>;
 export const H2 = ({ children, id }: { children: ReactNode; id?: string }) => (
   <h2 id={id} className="mb-4 mt-12 text-[23px]">
