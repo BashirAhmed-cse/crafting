@@ -3,7 +3,7 @@ import { cordSteps, finishSteps, ironStep, M, machineSteps, measures, techniqueS
 import { assemblySteps, because, CLOCK, closeDisc, coil, coilCard, cottonSteps, draw, facts, frame, gauge, photo, plan, S } from "../new/cot-guide";
 import { upTo } from "../new/exact";
 import { all, border, disc, DISC, halcyon as data, inner, laid, lap1, lap2, lapCm, lapSew, middle, N, outer, paper, R1, R2, R3, ring, ringFirst, TOTAL, WAVES } from "../new/halcyon";
-import { discSteps, openCard, PAPER_TOOLS, paperStep, ringCard, ringEnd, ringSteps, tearStep } from "../new/rug-guide";
+import { discSteps, onSteps, openCard, PAPER_TOOLS, paperStep, ringCard, ringEnd, ringSteps, tearStep } from "../new/rug-guide";
 import type { Product } from "../types";
 
 const f = facts("halcyon", data, [5, 9], all), p = { product: "halcyon" as const, part: "base", what: "মাঝের গোল" }, rg = { product: "halcyon" as const, part: "ring", what: "ভরাট বেড়" }, e = { product: "halcyon" as const, part: "border", what: "বাইরের কিনারা" };
@@ -34,7 +34,7 @@ export const halcyon: Product = {
     ...coil({ ...p, base: middle, name: "মাঝের গোল", src: { start: 1, first: 1, grow: 1 } }),
     ...closeDisc(p, { cord: "tan", source: 1, size: `ব্যাস ${cm(2 * R1)}`, done: "মাঝের গোল শেষ।" }),
     ...discSteps({ product: "halcyon", part: "disc", what: "ছোট চাকতি" }, disc, { source: 5, copies: N }),
-    ...assemblySteps("halcyon", "জালির বলয়", [
+    ...onSteps({ product: "halcyon", part: "lattice", what: "জালির বলয়" }, [
       paperStep({ source: 2, sheet: "১১০ × ১১০ সেমি", draw: [`সুতা ধরে ${cm(R1)}, ${cm(R2)}, ${cm(R3)}, ${cm(R3 + DISC)} ও ${cm(TOTAL / 2)} ব্যাসার্ধে পাঁচটি গোল আঁকুন।`], divide: `প্রথম দুই দাগের মাঝের জায়গা সমান ${X} ভাগ করুন।`, dims: [`জালির জায়গা ${cm(R2 - R1)}`, `পুরো ${cm(TOTAL)}`], diagram: draw(paper), result: "পাঁচ গোল, জালির ভাগ ও চাকতির জায়গা।" }),
       S("lap1", "জালির প্রথম পাক বসান", "পেছনের দাগে, দ্বিতীয় গোল দাগ থেকে।", ["মাঝের গোল কাগজে পিন দিন।", "কর্ড এক দাগে বাইরে, পরের দাগে ভেতরে নিয়ে ঢেউ বানান।", `${bn(WAVES)}টি ঢেউ দিয়ে পেছনের দাগে ফিরুন, কাটবেন না।`], "ঢেউয়ের মাথা গোল, কোনা নয়।", `এক পাকে ${bn(WAVES)}টি সমান ঢেউ।`, [draw(lap1), frame("halcyon", 2)], { source: 2, topic: "curves", needs: [{ cord: "tan", text: `কর্ড, দুই পাকে ${upTo((2 * lapCm) / 100)}` }, { text: "২৮টি পিন" }], dims: [`এক পাকে প্রায় ${cm(lapCm)} কর্ড`], cord: "ভেতরের মাথা গোলের গায়ে, বাইরের মাথা দ্বিতীয় দাগে।", direction: CLOCK, count: `${bn(WAVES)}টি ঢেউ`, mistakes: ["count", "ends"] }),
       S("lap2", "দ্বিতীয় পাক আধা ঢেউ সরিয়ে দিন", "প্রথম পাকের শেষ থেকে, না কেটে।", ["যে দাগে প্রথম কর্ড বাইরে গেছে, সেখানে এবার ভেতরে যান।", "প্রতি মোড়ে নতুন কর্ড পুরোনোটির ওপর দিয়ে যাবে।", "শুরুতে ফিরে কাটুন, দুই মাথা গোলের গায়ে লুকান।"], `মোড় ${X}টি, সব এক গোল দাগে।`, "আড়াআড়ি কর্ডের সমান জালি।", [draw(lap2), frame("halcyon", 3)], { source: 3, topic: "curves", needs: [{ text: "একই কর্ড, পিন, কাঁচি" }], direction: CLOCK, count: `${X}টি মোড়`, mistakes: ["count", "oneside"] }),
@@ -46,7 +46,7 @@ export const halcyon: Product = {
     ...assemblySteps("halcyon", "চাকতির বলয়", [
       S("lay", "২১টি চাকতি বেড়ের চারপাশে সাজান", "পেছনের ১ নম্বর দাগ থেকে।", ["কাগজের তৃতীয় ও চতুর্থ দাগের মাঝে চাকতি বসান।", "প্রতি চাকতিতে দুটি পিন দিন।", "শেষ ফাঁক বেশি বা কম হলে সবগুলো একটু করে সরান।"], "চাকতিগুলো গায়ে গায়ে কি না।", "২১টি চাকতির সমান বলয়।", [draw(laid), frame("halcyon", 5)], { source: 5, topic: "joining", needs: [{ text: "২১টি চাকতি, ৪২টি পিন" }], count: "২১টি", mistakes: ["count", "oneside"] }),
       S("discs", "চাকতি বেড়ের সাথে আর নিজেদের সাথে আটকান", "১ নম্বর চাকতির ভেতরের ছোঁয়া থেকে।", ["বেড় ছোঁয়ার জায়গায় ১.৬ সেমি জিগজ্যাগ দিন, তিনবার।", "পাশের চাকতির ছোঁয়ায় ১.২ সেমি দিন, তিনবার।"], "কোনো চাকতি কাত কি না।", "চাকতির বলয় শক্ত।", [draw(inner)], { source: 5, topic: "joining", needs: [{ text: "মেলানো সুতা" }], dims: ["বেড়ে ১.৬ সেমি", "পাশে ১.২ সেমি"], needle: "দুই কিনারার কর্ডের মাঝে।", count: "৪২টি জোড়া", mistakes: ["weak", "miss"] }),
-    ]).map((s) => ({ ...s, id: s.id.replace("attach-", "attach-disc-") })),
+    ]),
     ...ringSteps(e, border, { source: 6, later: 7, heads: "২১টি চাকতির মাথায়", count: N, first: draw(outer), frame: frame("halcyon", 7), seam: "১.৬ সেমি", size: 6, note: "রাগ এখন ৭৪ সেমি চওড়া। বাঁ পাশে সমান উঁচু টেবিল রাখুন, রাগ যেন ঝুলে না টানে।" }),
     ...ringEnd(e, border, 7, "কিনারা মসৃণ।"),
     ...assemblySteps("halcyon", "কাগজ খোলা", [tearStep(7, { k: "view", product: "halcyon", index: 2 }, "জালি ও চাকতির প্রতিটি মাথা আলতো টেনে দেখুন।")]),
