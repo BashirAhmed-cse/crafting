@@ -26,8 +26,10 @@ import { lofty, loftyAdjust } from "./lofty";
 import { tidal, tidalAdjust } from "./tidal";
 import { carousel, carouselAdjust } from "./carousel";
 import { hearth, hearthAdjust } from "./hearth";
+import { reverie, reverieAdjust } from "./reverie";
 import { serene, sereneAdjust } from "./serene";
 import { cadence, cadenceAdjust } from "./cadence";
+import { halcyon, halcyonAdjust } from "./halcyon";
 import { atelier, atelierAdjust } from "./atelier";
 import { flourish, flourishAdjust } from "./flourish";
 import { paw, pawAdjust } from "./paw";
@@ -35,8 +37,8 @@ import { ripple, rippleAdjust } from "./ripple";
 import { haven, havenAdjust } from "./haven";
 
 /** Products made from the owner's reference photos, in the same form as the handbook data. */
-const all: Record<NewId, HandbookProduct> = { haven, flourish, paw, ripple, atelier, dawn, orb, harvest, gather, bloom, soleil, swirl, rosette, whisker, burrow, lattice, meander, meadow, eclipse, orbit, cradle, filigree, keepsake, solstice, trove, tandem, lofty, tidal, carousel, hearth, serene, cadence };
+const all: Record<NewId, HandbookProduct> = { haven, flourish, paw, ripple, atelier, dawn, orb, harvest, gather, bloom, soleil, swirl, rosette, whisker, burrow, lattice, meander, meadow, eclipse, orbit, cradle, filigree, keepsake, solstice, trove, tandem, lofty, tidal, carousel, hearth, reverie, serene, cadence, halcyon };
 const drawn = arrows as Record<string, string>;
 for (const [id, p] of Object.entries(all)) for (const s of p.steps) s.overlay = drawn[`${id}-${s.frame}`];
 export const newData = all;
-export const newAdjust = { haven: havenAdjust, flourish: flourishAdjust, paw: pawAdjust, ripple: rippleAdjust, atelier: atelierAdjust, dawn: dawnAdjust, orb: orbAdjust, harvest: harvestAdjust, gather: gatherAdjust, bloom: bloomAdjust, soleil: soleilAdjust, swirl: swirlAdjust, rosette: rosetteAdjust, whisker: whiskerAdjust, burrow: burrowAdjust, lattice: latticeAdjust, meander: meanderAdjust, meadow: meadowAdjust, eclipse: eclipseAdjust, orbit: orbitAdjust, cradle: cradleAdjust, filigree: filigreeAdjust, keepsake: keepsakeAdjust, solstice: solsticeAdjust, trove: troveAdjust, tandem: tandemAdjust, lofty: loftyAdjust, tidal: tidalAdjust, carousel: carouselAdjust, hearth: hearthAdjust, serene: sereneAdjust, cadence: cadenceAdjust };
+export const newAdjust = { haven: havenAdjust, flourish: flourishAdjust, paw: pawAdjust, ripple: rippleAdjust, atelier: atelierAdjust, dawn: dawnAdjust, orb: orbAdjust, harvest: harvestAdjust, gather: gatherAdjust, bloom: bloomAdjust, soleil: soleilAdjust, swirl: swirlAdjust, rosette: rosetteAdjust, whisker: whiskerAdjust, burrow: burrowAdjust, lattice: latticeAdjust, meander: meanderAdjust, meadow: meadowAdjust, eclipse: eclipseAdjust, orbit: orbitAdjust, cradle: cradleAdjust, filigree: filigreeAdjust, keepsake: keepsakeAdjust, solstice: solsticeAdjust, trove: troveAdjust, tandem: tandemAdjust, lofty: loftyAdjust, tidal: tidalAdjust, carousel: carouselAdjust, hearth: hearthAdjust, reverie: reverieAdjust, serene: sereneAdjust, cadence: cadenceAdjust, halcyon: halcyonAdjust };
