@@ -7,12 +7,13 @@ import { captionOf, Diagram, DrawingSvg, hankOf, WallColours } from "@/component
 import { Mistakes } from "@/components/mistake";
 import { MarkNext, StepList, TenRowsNote } from "@/components/progress";
 import { Origin, Palettes } from "@/components/origin";
+import { CordColours, PlanFacts } from "@/components/plan";
 import { Back, btn, Card, Dot, Figure, H2, List, More, Page, Rows, secondary, Tag } from "@/components/ui";
 import { Zoom } from "@/components/zoom";
 import { handbook } from "@/content/handbook";
 import { productById, products, stageIndex, stages, stepsOf } from "@/content/products";
 import type { Product, StageId } from "@/content/types";
-import { bn, bnr, cm, CORD_FULL, CORD_HEX, CORD_NAME, JUTE_GRAMS, JUTE_NAME, metres } from "@/lib/bn";
+import { bn, bnr, cm, CORD_FULL, CORD_HEX, CORD_NAME, JUTE_GRAMS, JUTE_NAME, metres, mustBuy } from "@/lib/bn";
 import { colourList, cordRows, cordTotal, wallsOf } from "@/lib/cards";
 import { qualityOf, shapeOf } from "@/lib/shape";
 
@@ -32,7 +33,9 @@ function Final({ p }: { p: Product }) {
         <Image src={p.hero.src} alt={`${p.name}, তৈরি অবস্থায়`} width={p.hero.w} height={p.hero.h} preload fetchPriority="high" unoptimized={p.exact} sizes="(min-width: 768px) 700px, 100vw" className="h-auto w-full" />
       </Zoom>
       <p className="mt-2 text-[14px] text-soft">{p.exact ? "আপনার দেওয়া মূল ছবি, হুবহু। এই পণ্যটিই বানানো হবে। ছবিতে চাপ দিলে বড় হবে।" : "৩D নকশার ছবি, বানানো পণ্যের ফটো নয়। ছবিতে চাপ দিলে বড় হবে।"}</p>
+      {p.plan && <div className="mt-5 overflow-hidden rounded-2xl border border-line"><CordColours p={p} /></div>}
       <div className="mt-5 space-y-3 text-lg">{p.explain.map((x) => <p key={x}>{x}</p>)}</div>
+      {p.plan && <PlanFacts p={p} />}
       <H2>সব দিক থেকে</H2>
       {p.exact && <p className="mb-4 text-[15px] text-soft">মূল ছবিতে শুধু এক দিক দেখা যায়। নিচের ছবিগুলো মাপ বোঝার জন্য আঁকা। আসল চেহারা ওপরের মূল ছবিতে।</p>}
       <div className="grid gap-6 sm:grid-cols-2">{h.views.map((v, i) => <Figure key={v.caption} d={{ k: "view", product: p.id, index: i }} compact lazy />)}</div>
@@ -41,7 +44,7 @@ function Final({ p }: { p: Product }) {
       <H2>কাছ থেকে</H2>
       <div className="grid gap-6 sm:grid-cols-2">{p.closeUps.map((c) => <figure key={c.step}><Zoom label={c.label} className="bg-sand"><Diagram d={{ k: "frame", product: p.id, step: c.step }} /></Zoom><figcaption className="mt-2 text-[15px] font-medium">{c.label}</figcaption></figure>)}</div>
       <H2>রঙের ভাগ</H2>
-      <div className="flex h-10 overflow-hidden rounded-xl border border-ink/40" aria-hidden>{CORDS.filter((c) => t[c]! > 0).map((c) => <span key={c} style={{ width: `${(t[c]! / t.total) * 100}%`, ...(p.material && { background: CORD_HEX[c] }) }} className={{ ivory: "bg-[#f0e8d6]", mustard: "bg-mustard", sky: "bg-sky" }[c as string]} />)}</div>
+      <div className="flex h-10 overflow-hidden rounded-xl border border-ink/40" aria-hidden>{CORDS.filter((c) => t[c]! > 0).map((c) => <span key={c} style={{ width: `${(t[c]! / t.total) * 100}%`, ...((p.material || p.plan) && { background: CORD_HEX[c] }) }} className={{ ivory: "bg-[#f0e8d6]", mustard: "bg-mustard", sky: "bg-sky" }[c as string]} />)}</div>
       <ul className="mt-3 space-y-1.5">{CORDS.filter((c) => t[c]! > 0).map((c) => <li key={c} className="flex items-center gap-2.5"><Dot c={c} />{CORD_FULL[c]}: কর্ডের প্রায় {bn(Math.round((t[c]! / t.total) * 100))}%</li>)}</ul>
       {p.palettes && p.palettes.length > 1 && <Palettes list={p.palettes} />}
       <H2>কী কী আছে</H2>
@@ -69,7 +72,7 @@ function Size({ p }: { p: Product }) {
       <div className="space-y-3">
         {p.measures.map((m, i) => (
           <More key={m.id} open={i === 0} title={<>{m.label}: <span className="font-head text-lg">{m.value}</span></>}>
-            <Rows rows={[["এর মানে", m.what], ["কোথায় মাপবেন", m.where], ["কী দিয়ে", m.tool], ["দাগ দেওয়া", m.mark], ["সেলাইয়ের আগে", m.check]]} />
+            <Rows rows={[["এর মানে", m.what], ["কোথায় মাপবেন", m.where], ["কী দিয়ে", m.tool], ["দাগ দেওয়া", m.mark], ["সেলাইয়ের আগে", m.check], ["এই মাপ কেন", m.why]]} />
             <Tag s={m.status} />
           </More>
         ))}
@@ -106,13 +109,13 @@ function CordPlan({ p }: { p: Product }) {
   const discs = !p.walls.length;
   return (
     <>
-      {p.material ? <><p><strong className="font-semibold">উপাদান: {JUTE_NAME}।</strong> এই গাইডে কর্ড মানে এই পাটের দড়ি, কটন কর্ড নয়। রঙ মূল ছবি দেখে ঠিক করা। এখানে সব পরিমাণ আনুমানিক।</p><p className="mt-2 text-[15px] text-soft">নিচের বান্ডিলগুলো রঙ বোঝানোর জন্য আঁকা, আসল দড়ির ছবি নয়। রঙিন দড়ি কেনার আগে ভেজা সাদা কাপড়ে ঘষে দেখুন রঙ ওঠে কি না।</p></> : <p>শুধু তিন রঙের ৪ মিমি নরম কটন কর্ড। এখানে সব পরিমাণ আনুমানিক।</p>}
+      {p.material ? <><p><strong className="font-semibold">উপাদান: {JUTE_NAME}।</strong> এই গাইডে কর্ড মানে এই পাটের দড়ি, কটন কর্ড নয়। রঙ মূল ছবি দেখে ঠিক করা। এখানে সব পরিমাণ আনুমানিক।</p><p className="mt-2 text-[15px] text-soft">নিচের বান্ডিলগুলো রঙ বোঝানোর জন্য আঁকা, আসল দড়ির ছবি নয়। রঙিন দড়ি কেনার আগে ভেজা সাদা কাপড়ে ঘষে দেখুন রঙ ওঠে কি না।</p></> : p.plan ? <><p>৪ মিমি নরম কটন কর্ড, মূল ছবির রঙে। এখানে সব পরিমাণ আনুমানিক।</p><div className="mt-4 overflow-hidden rounded-2xl border border-line"><CordColours p={p} /></div><p className="mt-3 text-[15px] text-soft">নিচের বান্ডিলগুলো রঙ বোঝানোর জন্য আঁকা। পর্দায় রঙ একটু আলাদা দেখাতে পারে, তাই কেনার সময় মূল ছবি পাশে রেখে মিলান।</p></> : <p>শুধু তিন রঙের ৪ মিমি নরম কটন কর্ড। এখানে সব পরিমাণ আনুমানিক।</p>}
       <div className="mt-3"><Tag s="estimated" /></div>
       <ul className="mt-6 grid gap-4 sm:grid-cols-3">
         {CORDS.filter((c) => t[c]! > 0).map((c) => (
           <li key={c} className="overflow-hidden rounded-2xl border border-line bg-paper">
             <Image src={hankOf(c)} alt={`${CORD_NAME[c]} কর্ড`} width={400} height={300} unoptimized loading="eager" className="aspect-[2/1] w-full object-cover sm:aspect-[4/3]" />
-            <div className="p-4"><p className="leading-snug">{CORD_FULL[c]}</p><p className="font-head text-[27px] font-semibold leading-tight">{metres(t[c]!)}</p></div>
+            <div className="p-4"><p className="leading-snug">{CORD_FULL[c]}</p>{mustBuy(c) && <p className="text-[15px] font-medium text-mustard-deep">কিনতে হবে</p>}<p className="font-head text-[27px] font-semibold leading-tight">{metres(t[c]!)}</p></div>
           </li>
         ))}
       </ul>
@@ -127,12 +130,13 @@ function CordPlan({ p }: { p: Product }) {
       <ol className="space-y-3">{p.cordOrder.map((x, i) => <li key={x} className="flex gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand text-[15px]">{bn(i + 1)}</span><span className="pt-0.5">{x}</span></li>)}</ol>
       <H2>অংশ ধরে কর্ড (মিটার)</H2>
       <div className="overflow-x-auto">
-        <table className={p.material ? "w-full min-w-[20rem] [&_:is(td,th)+:is(td,th)]:pl-2.5 [&_td+td]:whitespace-nowrap" : "w-full min-w-[20rem]"}>
+        <table className={p.material || p.plan ? "w-full min-w-[20rem] [&_:is(td,th)+:is(td,th)]:pl-2.5 [&_td+td]:whitespace-nowrap" : "w-full min-w-[20rem]"}>
           <thead><tr className="border-b border-ink/40 text-[15px]"><th className="py-2 text-left font-medium">অংশ</th>{CORDS.map((c) => <th key={c} className="py-2 text-right font-medium">{CORD_NAME[c]}</th>)}<th className="py-2 text-right font-medium">মোট</th>{p.exact && <th className="py-2 text-right font-medium">ওজন (গ্রাম)</th>}</tr></thead>
           <tbody>{cordRows(p).map((r) => <tr key={r.part} className={`border-b border-line ${r.part.startsWith("মোট") ? "font-semibold" : ""}`}><td className="py-2 pr-2 leading-snug">{r.part.replace(", ESTIMATED", " (আনুমানিক)")}</td>{CORDS.map((c) => <td key={c} className="py-2 text-right">{bnr(r[c] ?? 0)}</td>)}<td className="py-2 text-right">{bnr(r.total)}</td>{p.exact && <td className="py-2 pl-2 text-right">{bn(Math.round(r.total * g0))}–{bn(Math.round(r.total * g1))}</td>}</tr>)}</tbody>
         </table>
       </div>
       <p className="mt-3 text-[15px] text-soft">কর্ডের মোট ওজন আনুমানিক {p.weight}। {p.material && "পাটের দড়ি প্রতি মিটার ৯ থেকে ১২ গ্রাম ধরা, দোকানের লেখা ওজন দেখে। নিজের ১০ মিটার মেপে নিন। "}{discs && p.origin ? "প্রতিটি অংশের কর্ড আলাদা।" : <>একই রঙের তলা ও দেয়াল একটানা চলে, তাই এগুলোর জন্য আলাদা করে কাটবেন না। হ্যান্ডেল, স্ট্র্যাপ ও ফ্ল্যাপের কর্ড আলাদা।</>}</p>
+      {p.plan && <><H2>হিসাবে যা ধরা হয়েছে</H2><List items={p.plan.assumptions} /></>}
       <H2>জিনিসপত্র গুছিয়ে নিন</H2>
       <Checklist
         product={p.id}

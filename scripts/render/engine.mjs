@@ -8,7 +8,9 @@ import os from "node:os";
 import sharp from "sharp";
 
 const lin = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
-export const COLORS = { ivory: lin("#efe6d2"), mustard: lin("#d69a1c"), sky: lin("#7fb4d3"), thread: lin("#e6decc"), olive: lin("#66742c"), sage: lin("#8db096"), jute: lin("#c99d5c"), brown: lin("#a9733a"), cream: lin("#efe6d2"), pale: lin("#dccdae") };
+export const COLORS = { ivory: lin("#efe6d2"), mustard: lin("#d69a1c"), sky: lin("#7fb4d3"), thread: lin("#e6decc"), olive: lin("#66742c"), sage: lin("#8db096"), jute: lin("#c99d5c"), brown: lin("#a9733a"), cream: lin("#efe6d2"), pale: lin("#dccdae"), tan: lin("#b98e5c"), stone: lin("#ab9a86"), mauve: lin("#8f7a71"), straw: lin("#d8caa0"), khaki: lin("#8f8268"), caramel: lin("#9c6533"), coffee: lin("#472c1e"), black: lin("#242322"), white: lin("#f5f3ee"), denim: lin("#3c6079"), rust: lin("#b84a22"), forest: lin("#1d3a2e"), mint: lin("#8dbba5"), shade: lin("#5d5148") };
+/** Cords that are sewn with a dark thread. */
+export const DARK = new Set(["coffee", "black", "forest", "mauve", "khaki", "denim", "rust", "caramel"]);
 const NAMES = Object.keys(COLORS);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -29,7 +31,7 @@ export class Model {
       s += Math.hypot(...sub(pts[i].p, pts[i - 1].p));
     }
   }
-  thread(pts, r = 0.023) { for (let i = 1; i < pts.length; i++) this.capsule(pts[i - 1], pts[i], r, "thread"); }
+  thread(pts, r = 0.023, dark = this.dark) { for (let i = 1; i < pts.length; i++) this.capsule(pts[i - 1], pts[i], r, dark ? "shade" : "thread"); }
 }
 
 function build(data) {
@@ -146,7 +148,7 @@ function renderRows({ caps, nodes, view, W, H, out, counter }) {
           const s = Math.max(0, Math.min(len, dot(pa, ax)));
           n = norm([0, 1, 2].map((k) => pa[k] - ax[k] * s));
           col = COL[caps[c + 7]];
-          thread = caps[c + 7] === 3;
+          thread = caps[c + 7] === 3 || caps[c + 7] === NAMES.length - 1;
           if (!thread) {
             // Three twisted strands: shade the grooves and tilt the surface towards them.
             const e1 = norm(cross(ax, [caps[c + 9], caps[c + 10], caps[c + 11]])), e2 = cross(e1, ax);

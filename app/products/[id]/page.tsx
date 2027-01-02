@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProgressBar, Restart, SaveWarning, StartButton, Timeline } from "@/components/progress";
+import { orderText, CordColours, TestTags } from "@/components/plan";
 import { Back, H2, List, Page, Rows, Tag } from "@/components/ui";
 import { handbook } from "@/content/handbook";
 import { productById, products, stages } from "@/content/products";
@@ -25,6 +26,7 @@ export default async function Workspace({ params }: PageProps<"/products/[id]">)
         <div>
           <div className="-mx-5 overflow-hidden bg-sand sm:mx-0 sm:rounded-3xl lg:sticky lg:top-8">
             <Image src={p.hero.src} alt={`${p.name}: ${p.kind}`} width={p.hero.w} height={p.hero.h} preload fetchPriority="high" unoptimized={p.exact} sizes="(min-width: 1024px) 480px, 100vw" className="h-auto w-full" />
+            {p.plan && <CordColours p={p} />}
           </div>
         </div>
         <div>
@@ -34,7 +36,7 @@ export default async function Workspace({ params }: PageProps<"/products/[id]">)
           <div className="my-6"><ProgressBar shape={shape} /></div>
           <StartButton shape={shape} />
           <div className="mt-6">
-            <Rows rows={[...(p.material ? [["উপাদান", JUTE_NAME] as [string, string]] : []), ["নকশার মাপ", <span key="s" className="flex flex-wrap items-center gap-2">{p.size}<Tag s="proposed" /></span>], ["কর্ড", <span key="c" className="flex flex-wrap items-center gap-2">{metres(p.cordM)}<Tag s="estimated" /></span>], ["কঠিনতা", p.difficulty], ["সময়", `আনুমানিক ${p.hours}`], ["ওজন", `আনুমানিক ${p.weight}`], ["বানানো যাবে?", p.feasible]]} />
+            <Rows rows={[...(p.material ? [["উপাদান", JUTE_NAME] as [string, string]] : []), ["নকশার মাপ", <span key="s" className="flex flex-wrap items-center gap-2">{p.size}<Tag s="proposed" /></span>], ["কর্ড", <span key="c" className="flex flex-wrap items-center gap-2">{metres(p.cordM)}<Tag s="estimated" /></span>], ["কঠিনতা", p.difficulty], ["সময়", `আনুমানিক ${p.hours}`], ["ওজন", `আনুমানিক ${p.weight}`], ["বানানো যাবে?", p.feasible], ["আগে পরীক্ষা", p.plan && <TestTags key="t" p={p} />], ["কোনটির পরে", p.plan && orderText(p)]]} />
           </div>
           <H2>শুরু থেকে শেষ, ৯টি পর্ব</H2>
           <Timeline shape={shape} stages={stages} />

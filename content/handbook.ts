@@ -31,6 +31,19 @@ export interface CordRow {
   brown?: number;
   cream?: number;
   pale?: number;
+  tan?: number;
+  stone?: number;
+  mauve?: number;
+  straw?: number;
+  khaki?: number;
+  caramel?: number;
+  coffee?: number;
+  black?: number;
+  white?: number;
+  denim?: number;
+  rust?: number;
+  forest?: number;
+  mint?: number;
 }
 export interface HandbookProduct {
   views: Drawing[];
