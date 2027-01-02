@@ -14,7 +14,7 @@ const { isNew, newIds } = await import("@/content/new-ids");
 const bad = [];
 const ok = (c, m) => { if (!c) bad.push(m); };
 const near = (a, b, t, m) => ok(Math.abs(a - b) <= t, `${m}: ${a.toFixed(2)} vs handbook ${b}`);
-const CORDS = ["ivory", "mustard", "sky", "olive", "sage", "jute", "brown", "cream", "pale"];
+const CORDS = ["ivory", "mustard", "sky", "olive", "sage", "jute", "brown", "cream", "pale", "tan", "stone", "mauve", "straw", "khaki", "caramel", "coffee", "black", "white", "denim", "rust", "forest", "mint"];
 
 const FIRST = ["quartet", "halo", "honey", "harbour", "skyline", "trio", "cloud", "sky"];
 ok(FIRST.every((id, i) => products[i].id === id), "the eight handbook products come first, in order");

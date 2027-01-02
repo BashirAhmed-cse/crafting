@@ -444,12 +444,14 @@ export interface WallOpts extends Part {
   growAngle?: (from: number, to: number) => string;
   joinStep?: Raw;
   rim?: "full" | "short";
+  /** Rows per step come in whole groups of this many. 5 unless given. */
+  chunk?: number;
 }
-function wallChunks(seg: Seg, start: number) {
+function wallChunks(seg: Seg, start: number, c = 5) {
   const out: [number, number][] = [];
   let f = Math.max(seg.from, start);
   while (f <= seg.to) {
-    let t = Math.floor((f + 9) / 5) * 5;
+    let t = Math.floor((f + 2 * c - 1) / c) * c;
     if (t >= seg.to || seg.to - t < 3) t = seg.to;
     out.push([f, t]);
     f = t + 1;
@@ -561,7 +563,7 @@ export function wallSteps(o: WallOpts): Step[] {
           back: true,
         }),
       );
-    for (const [from, to] of wallChunks(seg, 3)) {
+    for (const [from, to] of wallChunks(seg, 3, o.chunk)) {
       const last = to === w.rows;
       const stop = o.stops && Object.entries(o.stops).find(([n]) => Number(n) >= from && Number(n) <= to)?.[1];
       const hold = o.growAngle?.(from, to) ?? o.angleText;

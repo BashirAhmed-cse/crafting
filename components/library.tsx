@@ -11,7 +11,9 @@ export interface CardData {
   /** Day it joined the catalogue, and its place in it. */
   added: string; place: number;
   /** The picture is the owner's own photo. Tall ones are framed on the card only. */
-  photo?: boolean; jute?: boolean; palettes?: string[][]; hero: { src: string; w: number; h: number }; tags: string[]; shape: Shape;
+  photo?: boolean;
+  /** The whole photo is shown, never cut, and these are the cords of the guide. */
+  cords?: { name: string; hex: string; buy: boolean }[]; jute?: boolean; palettes?: string[][]; hero: { src: string; w: number; h: number }; tags: string[]; shape: Shape;
 }
 export function ProductCard({ p, eager, first }: { p: CardData; eager?: boolean; first?: boolean }) {
   const s = useStudio();
@@ -20,8 +22,15 @@ export function ProductCard({ p, eager, first }: { p: CardData; eager?: boolean;
   return (
     <article className="flex flex-col overflow-hidden rounded-3xl border border-line bg-paper">
       <Link href={`/products/${p.id}`} className="block" aria-label={`${p.name}, ${p.kind}`}>
-        <Image src={p.hero.src} alt="" width={p.hero.w} height={p.hero.h} sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 92vw" loading={eager ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} className={`${p.photo && p.hero.h > p.hero.w * 1.34 ? "aspect-[4/5] object-cover" : "h-auto"} w-full bg-sand`} />
+        <Image src={p.hero.src} alt="" width={p.hero.w} height={p.hero.h} sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 92vw" loading={eager ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} className={`${p.cords ? "max-h-[28rem] object-contain" : p.photo && p.hero.h > p.hero.w * 1.34 ? "aspect-[4/5] object-cover" : "h-auto"} w-full bg-sand`} />
       </Link>
+      {p.cords && (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-mustard-wash px-5 py-2.5 text-[15px] leading-snug">
+          <span>কর্ডের রঙ:</span>
+          {p.cords.map((c) => <span key={c.name} className="inline-flex items-center gap-1.5"><span aria-hidden className="h-4 w-4 rounded-full border border-ink/40" style={{ background: c.hex }} />{c.name}</span>)}
+          {p.cords.some((c) => c.buy) && <span className="w-full text-[14px] text-mustard-deep">{p.cords.filter((c) => c.buy).map((c) => c.name).join(", ")}: কিনতে হবে</span>}
+        </p>
+      )}
       <div className="flex flex-1 flex-col p-5">
         <p className="text-[15px] text-soft">{p.kind}</p>
         <h3 className="text-[22px]" lang="en"><Link href={`/products/${p.id}`}>{p.name}</Link></h3>
@@ -131,7 +140,7 @@ export function Ongoing({ items, empty }: { items: CardData[]; empty?: string })
       {list.map(({ p, g }) => (
         <li key={p.id}>
           <Link href={g.next} className="flex items-center gap-4 rounded-2xl border border-line bg-paper p-3 pr-5">
-            <Image src={p.hero.src} alt="" width={84} height={84} className="h-21 w-21 shrink-0 rounded-xl object-cover" />
+            <Image src={p.hero.src} alt="" width={84} height={84} className={`h-21 w-21 shrink-0 rounded-xl ${p.cords ? "bg-sand object-contain" : "object-cover"}`} />
             <span className="min-w-0 flex-1">
               <span lang="en" className="block font-head text-lg font-semibold leading-tight">{p.name}</span>
               <span className="mb-1.5 block text-[15px] text-soft">{bn(g.pct)}% হয়েছে, চালিয়ে যান</span>
@@ -154,7 +163,7 @@ export function Recent({ items }: { items: CardData[] }) {
         {list.map((p) => (
           <li key={p.id}>
             <Link href={`/products/${p.id}`} className="block">
-              <Image src={p.hero.src} alt="" width={220} height={176} className="aspect-[5/4] w-full rounded-2xl object-cover" />
+              <Image src={p.hero.src} alt="" width={220} height={176} className={`aspect-[5/4] w-full rounded-2xl ${p.cords ? "bg-sand object-contain" : "object-cover"}`} />
               <span lang="en" className="mt-2 block text-[15px] leading-tight">{p.name}</span>
             </Link>
           </li>

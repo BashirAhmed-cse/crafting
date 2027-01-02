@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { bn, bnr, CORD_HEX, CORD_NAME, COTTON, JUTE, metres } from "@/lib/bn";
+import { bn, bnr, CORD_HEX, CORD_NAME, COTTON, JUTE, metres, TO_BUY } from "@/lib/bn";
 import type { Cord } from "@/content/types";
 import { baseCm, ovalSize, roundDiameter } from "@/lib/geometry";
 import { update, useReady, useStudio } from "@/lib/store";
@@ -12,7 +12,7 @@ export interface ToolProduct {
   /** Rows of the handbook cord table, without the extra and total lines. */
   parts: ({ part: string } & Partial<Record<Cord, number>>)[];
   /** Made of jute cord, so jute weights and jute test results apply. */
-  jute?: boolean;
+  jute?: boolean; photoCords?: boolean;
 }
 const field = "h-13 w-full rounded-xl border border-ink/40 bg-paper px-4";
 const Num = ({ label, value, set, min = 0, max = 9999, step = 1 }: { label: string; value: string; set: (v: string) => void; min?: number; max?: number; step?: number }) => (
@@ -42,7 +42,8 @@ export function CordCalculator({ items }: { items: ToolProduct[] }) {
   const ready = useReady();
   const p = items.find((x) => x.id === id)!;
   const grams10 = p.jute ? s.grams10Jute : s.grams10;
-  const COLOURS: readonly Cord[] = p.jute ? JUTE.filter((c) => p.parts.some((r) => (r[c] ?? 0) > 0)) : COTTON;
+  const inParts = (c: Cord) => p.parts.some((r) => (r[c] ?? 0) > 0);
+  const COLOURS: readonly Cord[] = p.jute ? JUTE.filter(inParts) : p.photoCords ? [...COTTON, ...TO_BUY].filter(inParts) : COTTON;
   const q = Math.round(val(qty, 1, 50));
   const e = val(extra, 0, 50);
   const sum = (c: Cord) => p.parts.reduce((t, r) => t + (r[c] ?? 0), 0) * q * (1 + e / 100);

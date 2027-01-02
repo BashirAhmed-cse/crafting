@@ -1,12 +1,16 @@
 export type CottonCord = "ivory" | "mustard" | "sky";
 /** 4mm jute cord, in the colours of the owner's photos. Used only by the jute products. */
 export type JuteCord = "olive" | "sage" | "jute" | "brown" | "cream" | "pale";
-export type Cord = CottonCord | JuteCord;
+/** 4mm cotton cord in colours read from the photos of January 2027. Not in the house yet. */
+export type BuyCord = "tan" | "stone" | "mauve" | "straw" | "khaki" | "caramel" | "coffee" | "black" | "white" | "denim" | "rust" | "forest" | "mint";
+export type Cord = CottonCord | JuteCord | BuyCord;
 /** Metres (or any amount) per colour. The three cotton colours are always there, jute colours only where used. */
 export type Amount = Record<CottonCord, number> & { [other: string]: number };
 /** Products added after the handbook, from the owner's reference photos. */
 export type JuteId = "burrow" | "lattice" | "meander" | "meadow" | "eclipse" | "orbit" | "cradle" | "filigree" | "keepsake";
-export type NewId = JuteId | "haven" | "flourish" | "paw" | "ripple" | "atelier" | "dawn" | "orb" | "harvest" | "gather" | "bloom" | "soleil" | "swirl" | "rosette" | "whisker";
+/** The sixteen cotton products of January 2027. */
+export type CottonId = "solstice" | "trove" | "tandem" | "lofty" | "tidal" | "carousel" | "hearth" | "serene" | "cadence";
+export type NewId = JuteId | CottonId | "haven" | "flourish" | "paw" | "ripple" | "atelier" | "dawn" | "orb" | "harvest" | "gather" | "bloom" | "soleil" | "swirl" | "rosette" | "whisker";
 export type ProductId = "quartet" | "halo" | "honey" | "harbour" | "skyline" | "trio" | "cloud" | "sky" | NewId;
 
 /** The labels used everywhere to say how sure a figure is. */
@@ -138,8 +142,12 @@ export interface Measure {
   tool: string;
   mark: string;
   check: string;
+  /** Why this size was chosen. */
+  why?: string;
   status: Status;
 }
+/** What has to be tried before the product can be trusted. */
+export type TestKind = "ready" | "sample" | "machine" | "load" | "method";
 
 export interface Drawing {
   viewBox: string;
@@ -185,6 +193,8 @@ export interface Product {
   cordOrder: string[];
   components: Component[];
   assemblyNote: string;
+  /** Use, test class and place in the making order. Only on the products of January 2027. */
+  plan?: { purpose: string; tests: TestKind[]; order: number; of: number; orderWhy: string; testText: string; assumptions: string[] };
   steps: Step[];
   extraChecks: { id: string; title: string; detail: string }[];
   /** Things to gather besides cord, thread and the usual tools. */

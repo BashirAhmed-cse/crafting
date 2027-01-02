@@ -1,4 +1,4 @@
-import { bn, bnr, cm, COTTON, JUTE } from "@/lib/bn";
+import { bn, bnr, cm, COTTON, JUTE, TO_BUY } from "@/lib/bn";
 import { aroundAt, baseSize, cordsOfBase, cordsOfWall, cordStraight, heightAt, ROW, turnCm } from "@/lib/geometry";
 import { HEX } from "./draw";
 import type { BaseRow, CordRow, Drawing, HandbookProduct, WallRow } from "../handbook";
@@ -8,7 +8,7 @@ import type { Amount, BaseSpec, Cord, NewId, Seg, WallSpec } from "../types";
  * The added products have no handbook page. Every figure here is our own proposal:
  * sizes are chosen in whole rows (0.4 cm), and the rest is calculated from them.
  */
-const CORDS: Cord[] = [...COTTON, ...JUTE];
+const CORDS: Cord[] = [...COTTON, ...JUTE, ...TO_BUY];
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export const base = (straight: number, bands: [Cord, number][], open?: number): BaseSpec => ({ shape: straight ? "oval" : "round", straight, ...(open ? { open } : {}), turns: bands[bands.length - 1][1], segs: segsOf(bands) });

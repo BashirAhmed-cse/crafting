@@ -1,21 +1,22 @@
+import { DARK } from "./engine.mjs";
 /** A turn keeps its distance, then steps out to the next one over its last quarter. */
 const step = (u) => { const t = u % 1, k = Math.max(0, (t - 0.75) / 0.25); return Math.floor(u) + k * k * (3 - 2 * k); };
 /** Coiled sheets for the ray tracer: a flat base that can turn up into a wall. */
 const RINGSTEP = 0.33;
 /**
  * profile[i] = { r, z, nr, nz, cord }: distance from the core, height and sheet normal of cord i (from 1).
+ * A row may have its own `s`, the straight part of its oval, for a bag whose mouth is pressed flat.
  * `over` turns the piece upside down onto its rim, at that height. `lift(row, t)` raises a row off the one below it, in cm.
  * Point of the sheet at row q (may be a fraction) and share t (0 to 1) of the way round, from the middle of the back.
  */
-export function sheet({ straight = 0, profile, at = [0, 0], flip = false, rot = 0, over = 0, lift }) {
-  const s = straight / 2;
+export function sheet({ straight: S0 = 0, profile, at = [0, 0], flip = false, rot = 0, over = 0, lift }) {
   const P = (q) => {
     const i = Math.max(0, Math.min(profile.length - 1, q - 1)), a = profile[Math.floor(i)], b = profile[Math.min(profile.length - 1, Math.floor(i) + 1)], k = i - Math.floor(i);
     const m = (x) => a[x] + (b[x] - a[x]) * k;
-    return { r: q < 1 ? Math.max(0.02, a.r * q) : m("r"), z: m("z"), nr: m("nr"), nz: m("nz") };
+    return { r: q < 1 ? Math.max(0.02, a.r * q) : m("r"), z: m("z"), nr: m("nr"), nz: m("nz"), st: a.s === undefined ? S0 : m("s") };
   };
   const point = (q, t) => {
-    const { r, z: z0, nr, nz: nz0 } = P(q);
+    const { r, z: z0, nr, nz: nz0, st: straight } = P(q), s = straight / 2;
     const up = lift ? lift(q, ((t % 1) + 1) % 1) : 0, z = over ? over - z0 : z0 + up, nz = over ? -nz0 : nz0;
     const len = 2 * straight + 2 * Math.PI * r;
     let d = (((t % 1) + 1) % 1) * len, x, y, cx, cy;
@@ -45,14 +46,16 @@ export function sheet({ straight = 0, profile, at = [0, 0], flip = false, rot = 
     flush();
     if (!threads) return;
     for (const side of [1, -1]) {
-      let z = [], k = 0;
+      let z = [], k = 0, dark;
       for (let u = Math.max(1, from); u <= Math.min(to, profile.length) - 1; k++) {
-        if (lift && lift(Math.floor(step(u)) + 1, u % 1) - lift(Math.floor(step(u)), u % 1) > 0.1) { model.thread(z); z = []; u += 0.02; continue; }
+        if (lift && lift(Math.floor(step(u)) + 1, u % 1) - lift(Math.floor(step(u)), u % 1) > 0.1) { model.thread(z, undefined, dark); z = []; u += 0.02; continue; }
+        const d = DARK.has(profile[Math.min(profile.length - 1, Math.floor(step(u)) + 1)].cord);
+        if (d !== dark) { model.thread(z, undefined, dark); z = []; dark = d; }
         const c = point(step(u) + 0.5 + (k % 2 ? 0.31 : -0.31), u % 1);
         z.push([0, 1, 2].map((i) => c.p[i] + c.n[i] * side * 0.205));
         u += 0.21 / c.len;
       }
-      model.thread(z);
+      model.thread(z, undefined, dark);
     }
   };
   return { point, sew, rows: profile.length };
@@ -86,8 +89,8 @@ export function ribbon(m, place, { len, rows, cord, threads = true }) {
   m.cord(pts, cord);
   if (threads) for (const side of [1, -1]) for (let r = 1; r < rows; r++) {
     const c = Math.round(len / 0.105);
-    m.thread(Array.from({ length: c }, (_, i) => { const f = place(0.2 + (i / c) * (len - 0.4), 0.4 * r + (i % 2 ? 0.12 : -0.12)); return f.p.map((v, k) => v + f.n[k] * side * 0.205); }));
+    m.thread(Array.from({ length: c }, (_, i) => { const f = place(0.2 + (i / c) * (len - 0.4), 0.4 * r + (i % 2 ? 0.12 : -0.12)); return f.p.map((v, k) => v + f.n[k] * side * 0.205); }), undefined, DARK.has(cord));
   }
 }
 /** Draws into `m` with every point moved by `f` and every direction by `g`. */
-export const moved = (m, f, g) => ({ cord: (pts, c) => m.cord(pts.map((q) => ({ p: f(q.p), n: g(q.n) })), c), thread: (pts) => m.thread(pts.map(f)) });
+export const moved = (m, f, g) => ({ cord: (pts, c) => m.cord(pts.map((q) => ({ p: f(q.p), n: g(q.n) })), c), thread: (pts, r, d) => m.thread(pts.map(f), r, d) });
