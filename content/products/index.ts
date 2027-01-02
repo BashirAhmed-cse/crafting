@@ -25,6 +25,7 @@ import { trove } from "./trove";
 import { tandem } from "./tandem";
 import { lofty } from "./lofty";
 import { tidal } from "./tidal";
+import { carousel } from "./carousel";
 import { hearth } from "./hearth";
 import { serene } from "./serene";
 import { cadence } from "./cadence";
@@ -36,7 +37,7 @@ import { haven } from "./haven";
 import type { Product, StageId, Step } from "../types";
 
 /** The handbook eight, easy to hard, then the added products in the owner's order. */
-export const products: Product[] = [quartet, halo, honey, harbour, skyline, trio, cloud, sky, haven, flourish, paw, ripple, atelier, dawn, orb, harvest, gather, bloom, soleil, swirl, rosette, whisker, burrow, lattice, meander, meadow, eclipse, orbit, cradle, filigree, keepsake, solstice, trove, tandem, lofty, tidal, hearth, serene, cadence];
+export const products: Product[] = [quartet, halo, honey, harbour, skyline, trio, cloud, sky, haven, flourish, paw, ripple, atelier, dawn, orb, harvest, gather, bloom, soleil, swirl, rosette, whisker, burrow, lattice, meander, meadow, eclipse, orbit, cradle, filigree, keepsake, solstice, trove, tandem, lofty, tidal, carousel, hearth, serene, cadence];
 export const productById = (id: string) => products.find((p) => p.id === id);
 
 export const stages: { id: StageId; title: string; hint: string; en: string }[] = [
