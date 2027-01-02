@@ -2,7 +2,7 @@
 export const lying = (x, y) => ({ p: [x, y, 0.2], n: [0, 0, 1] });
 export const pathOn = (m, pts, place, cord) => m.cord(pts.map(([x, y]) => place(x, y)), cord);
 /** Zigzag stitches along a line, on both faces. */
-export const seamOn = (m, pts, place, { a = 0.12, step = 0.105, sides = [1, -1] } = {}) => {
+export const seamOn = (m, pts, place, { a = 0.12, step = 0.105, sides = [1, -1], dark = false } = {}) => {
   for (const side of sides) {
     const out = []; let k = 0, left = 0;
     for (let i = 1; i < pts.length; i++) {
@@ -10,7 +10,7 @@ export const seamOn = (m, pts, place, { a = 0.12, step = 0.105, sides = [1, -1] 
       if (!l) continue;
       for (left += l; left > step; left -= step) { const g = k++ % 2 ? a : -a, u = 1 - left / l, f = place(pts[i - 1][0] + dx * u - (dy / l) * g, pts[i - 1][1] + dy * u + (dx / l) * g); out.push(f.p.map((v, j) => v + f.n[j] * side * 0.205)); }
     }
-    if (out.length > 1) m.thread(out);
+    if (out.length > 1) m.thread(out, undefined, dark);
   }
 };
 /** Separate hand stitches from one point to another. */

@@ -5,7 +5,7 @@ import { archOn, hand, handFlat, look, looseEnd, pieces, roundWall, spin } from 
 import { basket } from "../sheet.mjs";
 import { onWall } from "../wall.mjs";
 
-const rad = (d) => (d * Math.PI) / 180, raise = (q) => ({ ...q, z: q.z + 0.3 });
+const rad = (d) => (d * Math.PI) / 180, raise = (q) => ({ ...q, z: q.z + 0.6 });
 const profile = basket(base(shell.straight, [["coffee", shell.turns]]), { rows: shell.rows, segs: [{ cord: "coffee", from: 1, to: shell.rows }] }, (n) => rad(shell.lean(n))).map(raise);
 const p = pieces(fanfareBase, band), at = (s) => roundWall(profile, shell.straight, s), H = shell.rows * 0.4;
 const panel = (m, s, out) => archOn(m, PANEL, (x, y) => at(s)(x, H - y, out));
