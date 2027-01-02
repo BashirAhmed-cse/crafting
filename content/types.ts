@@ -9,7 +9,7 @@ export type Amount = Record<CottonCord, number> & { [other: string]: number };
 /** Products added after the handbook, from the owner's reference photos. */
 export type JuteId = "burrow" | "lattice" | "meander" | "meadow" | "eclipse" | "orbit" | "cradle" | "filigree" | "keepsake";
 /** The sixteen cotton products of January 2027. */
-export type CottonId = "solstice" | "trove" | "tandem" | "lofty" | "tidal" | "carousel" | "hearth" | "reverie" | "serene" | "cadence" | "halcyon" | "riviera" | "gateway";
+export type CottonId = "solstice" | "trove" | "tandem" | "lofty" | "tidal" | "carousel" | "hearth" | "reverie" | "serene" | "cadence" | "halcyon" | "riviera" | "gateway" | "meridian";
 export type NewId = JuteId | CottonId | "haven" | "flourish" | "paw" | "ripple" | "atelier" | "dawn" | "orb" | "harvest" | "gather" | "bloom" | "soleil" | "swirl" | "rosette" | "whisker";
 export type ProductId = "quartet" | "halo" | "honey" | "harbour" | "skyline" | "trio" | "cloud" | "sky" | NewId;
 

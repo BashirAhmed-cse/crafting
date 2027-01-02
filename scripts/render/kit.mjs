@@ -2,7 +2,7 @@
 import { archCord, archOf, archPath, archRows, handRow } from "@/content/new/cot";
 import { basket, flat, ribbon, sheet } from "./sheet.mjs";
 import { looseEnd, lying, pathOn, seamOn, turnArrow } from "./free.mjs";
-import { dense, onWall, stuck } from "./wall.mjs";
+import { dense, onWall, ovalAt, stuck } from "./wall.mjs";
 
 export const rad = (d) => (d * Math.PI) / 180;
 /** A wall whose mouth is pressed flat, `depth` from front to back. The way round each row stays the same. */
@@ -76,4 +76,20 @@ export const tassel = (m, p, n, long, cord) => {
   const s = [-n[1], n[0], 0], at = (a, b, z) => [0, 1, 2].map((i) => p[i] + n[i] * a + s[i] * b + (i === 2 ? z : 0));
   for (let k = 0; k < 3; k++) { const z = -0.25 - 0.3 * k, r = [0.34, 0.5, 0.36][k]; m.cord(Array.from({ length: 19 }, (_, i) => { const t = (i / 18) * 2 * Math.PI; return { p: at(0.62 + r * Math.cos(t), r * Math.sin(t), z), n: [n[0], n[1], 0] }; }), cord, 0.17); }
   for (let k = 0; k < 26; k++) { const t = k * 2.4, r = 0.5 * Math.sqrt((k + 0.5) / 26), e = 2.1; m.cord(Array.from({ length: 9 }, (_, i) => { const u = i / 8; return { p: at(0.62 + r * Math.cos(t) * (0.6 + (e - 0.6) * u), r * Math.sin(t) * (0.6 + (e - 0.6) * u), -1 - u * (long - 1 + 0.15 * Math.sin(k * 5))), n: [n[0], n[1], 0.2] }; }), cord, 0.085); }
+};
+/** An arch panel with its open ends `tail` cm down the back, over the mouth, its round end hanging in front. */
+export const flapOver = (m, p, a, tail, lift = 0.5, out = 0.42) => {
+  const b = p.back(0, 0, out).p, f = p.front(0, 0, out).p, gap = Math.abs(b[1] - f[1]);
+  archOn(m, a, (x, y) => {
+    if (y < tail) return p.back(-x, tail - y, out);
+    if (y > tail + gap) return p.front(x, y - tail - gap, out);
+    const k = (y - tail) / gap; return { p: [x, b[1] + (f[1] - b[1]) * k, b[2] + 0.3 + lift * Math.sin(Math.PI * k)], n: [0, 0, 1] };
+  });
+};
+/** A place on the outside of an oval wall, x cm round from the middle of the front, right, back or left, d cm below the rim. */
+export const roundWall = (profile, straight, side) => (x, d, out = 0) => {
+  const N = profile.length - 1, q = Math.max(0, Math.min(N, N - d / 0.4)), i = Math.min(N - 1, Math.floor(q)), a = profile[i], b = profile[i + 1], k = q - i;
+  const r = a.r + (b.r - a.r) * k, z = a.z + (b.z - a.z) * k - Math.min(0, d), nr = a.nr + (b.nr - a.nr) * k, nz = a.nz + (b.nz - a.nz) * k, l = Math.hypot(nr, nz) || 1;
+  const Q = straight / 2 + (Math.PI * r) / 2, o = ovalAt(straight, r, { front: 0, right: Q, back: 2 * Q, left: -Q }[side] + x), n = [(o.n[0] * nr) / l, (o.n[1] * nr) / l, nz / l];
+  return { p: [o.p[0] + n[0] * out, o.p[1] + n[1] * out, z + n[2] * out], n };
 };

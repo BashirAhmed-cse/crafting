@@ -32,6 +32,7 @@ import { cadence, cadenceAdjust } from "./cadence";
 import { halcyon, halcyonAdjust } from "./halcyon";
 import { riviera, rivieraAdjust } from "./riviera";
 import { gateway, gatewayAdjust } from "./gateway";
+import { meridian, meridianAdjust } from "./meridian";
 import { atelier, atelierAdjust } from "./atelier";
 import { flourish, flourishAdjust } from "./flourish";
 import { paw, pawAdjust } from "./paw";
@@ -39,8 +40,8 @@ import { ripple, rippleAdjust } from "./ripple";
 import { haven, havenAdjust } from "./haven";
 
 /** Products made from the owner's reference photos, in the same form as the handbook data. */
-const all: Record<NewId, HandbookProduct> = { haven, flourish, paw, ripple, atelier, dawn, orb, harvest, gather, bloom, soleil, swirl, rosette, whisker, burrow, lattice, meander, meadow, eclipse, orbit, cradle, filigree, keepsake, solstice, trove, tandem, lofty, tidal, carousel, hearth, reverie, serene, cadence, halcyon, riviera, gateway };
+const all: Record<NewId, HandbookProduct> = { haven, flourish, paw, ripple, atelier, dawn, orb, harvest, gather, bloom, soleil, swirl, rosette, whisker, burrow, lattice, meander, meadow, eclipse, orbit, cradle, filigree, keepsake, solstice, trove, tandem, lofty, tidal, carousel, hearth, reverie, serene, cadence, halcyon, riviera, gateway, meridian };
 const drawn = arrows as Record<string, string>;
 for (const [id, p] of Object.entries(all)) for (const s of p.steps) s.overlay = drawn[`${id}-${s.frame}`];
 export const newData = all;
-export const newAdjust = { haven: havenAdjust, flourish: flourishAdjust, paw: pawAdjust, ripple: rippleAdjust, atelier: atelierAdjust, dawn: dawnAdjust, orb: orbAdjust, harvest: harvestAdjust, gather: gatherAdjust, bloom: bloomAdjust, soleil: soleilAdjust, swirl: swirlAdjust, rosette: rosetteAdjust, whisker: whiskerAdjust, burrow: burrowAdjust, lattice: latticeAdjust, meander: meanderAdjust, meadow: meadowAdjust, eclipse: eclipseAdjust, orbit: orbitAdjust, cradle: cradleAdjust, filigree: filigreeAdjust, keepsake: keepsakeAdjust, solstice: solsticeAdjust, trove: troveAdjust, tandem: tandemAdjust, lofty: loftyAdjust, tidal: tidalAdjust, carousel: carouselAdjust, hearth: hearthAdjust, reverie: reverieAdjust, serene: sereneAdjust, cadence: cadenceAdjust, halcyon: halcyonAdjust, riviera: rivieraAdjust, gateway: gatewayAdjust };
+export const newAdjust = { haven: havenAdjust, flourish: flourishAdjust, paw: pawAdjust, ripple: rippleAdjust, atelier: atelierAdjust, dawn: dawnAdjust, orb: orbAdjust, harvest: harvestAdjust, gather: gatherAdjust, bloom: bloomAdjust, soleil: soleilAdjust, swirl: swirlAdjust, rosette: rosetteAdjust, whisker: whiskerAdjust, burrow: burrowAdjust, lattice: latticeAdjust, meander: meanderAdjust, meadow: meadowAdjust, eclipse: eclipseAdjust, orbit: orbitAdjust, cradle: cradleAdjust, filigree: filigreeAdjust, keepsake: keepsakeAdjust, solstice: solsticeAdjust, trove: troveAdjust, tandem: tandemAdjust, lofty: loftyAdjust, tidal: tidalAdjust, carousel: carouselAdjust, hearth: hearthAdjust, reverie: reverieAdjust, serene: sereneAdjust, cadence: cadenceAdjust, halcyon: halcyonAdjust, riviera: rivieraAdjust, gateway: gatewayAdjust, meridian: meridianAdjust };
