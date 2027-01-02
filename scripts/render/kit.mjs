@@ -1,5 +1,6 @@
 /** Pictures of the cotton products of January 2027 that have a base, one wall and two U handles. */
 import { archCord, archOf, archPath, archRows, handRow } from "@/content/new/cot";
+import { DARK } from "./engine.mjs";
 import { basket, flat, ribbon, sheet } from "./sheet.mjs";
 import { looseEnd, lying, pathOn, seamOn, turnArrow } from "./free.mjs";
 import { dense, onWall, ovalAt, stuck } from "./wall.mjs";
@@ -20,12 +21,12 @@ export const pieces = (base, wall, lean = () => 0, depth = 0) => {
 /** One U handle on a place given by onWall: x along the wall, d below the rim. */
 export const hand = (m, h, put, out = 0.42) => {
   const f = (x, y) => put(x, -y, out);
-  for (let k = 1; k <= h.rows; k++) { pathOn(m, dense(handRow(h, k)), f, h.cord); if (k > 1) seamOn(m, dense(handRow(h, k - 0.5)), f); }
+  for (let k = 1; k <= h.rows; k++) { pathOn(m, dense(handRow(h, k)), f, h.cord); if (k > 1) seamOn(m, dense(handRow(h, k - 0.5)), f, { dark: DARK.has(h.cord) }); }
   // The box of stitches at each foot.
   const w = h.rows * 0.2 - 0.1, top = Math.min(h.depth - 0.3, 3.5) - h.depth;
-  for (const e of [-1, 1]) { const c = (e * h.span) / 2, a = c - w, b = c + w, y = -h.depth + 0.3; seamOn(m, dense([[a, y], [b, y], [b, top], [a, top], [a, y], [b, top]]), (x, v) => put(x, -v, out + 0.03), { sides: [1] }); }
+  for (const e of [-1, 1]) { const c = (e * h.span) / 2, a = c - w, b = c + w, y = -h.depth + 0.3; seamOn(m, dense([[a, y], [b, y], [b, top], [a, top], [a, y], [b, top]]), (x, v) => put(x, -v, out + 0.03), { sides: [1], dark: DARK.has(h.cord) }); }
 };
-export const handFlat = (m, h) => { const f = (x, y) => lying(x, y - (h.above - h.depth) / 2); for (let k = 1; k <= h.rows; k++) { pathOn(m, dense(handRow(h, k)), f, h.cord); if (k > 1) seamOn(m, dense(handRow(h, k - 0.5)), f); } };
+export const handFlat = (m, h) => { const f = (x, y) => lying(x, y - (h.above - h.depth) / 2); for (let k = 1; k <= h.rows; k++) { pathOn(m, dense(handRow(h, k)), f, h.cord); if (k > 1) seamOn(m, dense(handRow(h, k - 0.5)), f, { dark: DARK.has(h.cord) }); } };
 /** Camera far enough for a thing of this size. */
 export const look = (size, { from = [0.25, -1, 0.62], at = [0, 0, 0], fov = 36, fill = 1 } = {}) => { const l = Math.hypot(...from), d = (size * 0.5) / Math.tan(rad(fov / 2)) / fill; return { eye: from.map((v, i) => at[i] + (v / l) * d), at, fov }; };
 export const spin = (s, q, a = 0.08, b = 0.24) => turnArrow(s, q, a, b);
@@ -68,7 +69,7 @@ export const overMouth = (m, p, coil, tail, long, lift = 0.5) => {
 /** A small coil sewn on the wall at x, d. */
 export const onFront = (m, put, coil, x, d, out = 0.42) => stuck(sheet({ straight: coil.straight, profile: flat(coil) }), m, (u, v) => put(x + u, d - v, out), coil.turns + 1);
 /** An arch panel laid on something: `f(x, y)` gives the place of a point of the flat panel. */
-export const archOn = (m, a, f, upTo = archRows(a)) => { for (let k = 1; k <= upTo; k++) { pathOn(m, dense(archPath(a, k)), f, archCord(a, k)); if (k > 1) seamOn(m, dense(archPath(a, k - 0.5)), f); } };
+export const archOn = (m, a, f, upTo = archRows(a)) => { for (let k = 1; k <= upTo; k++) { pathOn(m, dense(archPath(a, k)), f, archCord(a, k)); if (k > 1) seamOn(m, dense(archPath(a, k - 0.5)), f, { dark: DARK.has(archCord(a, k)) }); } };
 /** The same place, moved over the table. */
 export const shifted = (put, at) => (x, d, out) => { const q = put(x, d, out); return { p: [q.p[0] + at[0], q.p[1] + at[1], q.p[2]], n: q.n }; };
 /** A tassel hanging from a point: a small head, a wrapped neck and loose strands. `n` points away from the wall. */
