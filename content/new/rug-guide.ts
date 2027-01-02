@@ -10,6 +10,8 @@ import { S } from "./jute";
 /** Steps for rugs laid out on paper: discs, a border sewn on to open pieces, loops. Each rug gives its own sizes, counts and drawings. */
 type P = { product: NewId; part: string; what: string };
 const asm = (s: Step): Step => ({ ...s, stage: "assembly" });
+/** Steps of an open part that is sewn on as it is made. */
+export const onSteps = (p: P, list: Parameters<typeof asPart>[1]): Step[] => asPart(p, list).map(asm);
 export const turnsM = (b: BaseSpec, from: number, to: number) => upTo(baseCm(from, to, cordStraight(b)) / 100);
 /** Small equal discs. `copies` of one colour. */
 export const discSteps = (p: P, b: BaseSpec, o: { source: number; copies: number; first?: boolean }): Step[] => [
